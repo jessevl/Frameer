@@ -33,7 +33,7 @@ type Quad = (a0: number, a1: number, z0: number, z1: number, at: number) => Poin
 type Circ = (ac: number, zc: number, r: number, at?: number) => Point3[];
 
 /** What a framed picture shows. `plain` is a circle on blush (sparse styles show only that). */
-export type ArtKind = 'sun' | 'arch' | 'blocks' | 'hills' | 'lines' | 'plain';
+export type ArtKind = 'sun' | 'arch' | 'blocks' | 'hills' | 'lines' | 'plain' | 'bluearch' | 'leaves' | 'wave' | 'portrait';
 
 function art(st: Stage, Q: Quad, C: Circ, x0: number, x1: number, z0: number, z1: number, kind: ArtKind, at: number): void {
   const K = st.col;
@@ -63,6 +63,37 @@ function art(st: Stage, Q: Quad, C: Circ, x0: number, x1: number, z0: number, z1
   } else if (kind === 'lines') {
     st.fill(q(0, 1, 0, 1), K.cream);
     for (let i = 1; i < 6; i++) st.fill(q(0.12, 0.88, i / 6.2 - 0.02, i / 6.2 + 0.03), i % 2 ? K.ink : K.coralLight);
+  } else if (kind === 'bluearch') {
+    // a cobalt bowl over a pillar, on white (a mid-century print)
+    st.fill(q(0, 1, 0, 1), K.white);
+    st.fill(C(x0 + w * 0.5, z0 + h * 0.62, w * 0.3, at + 0.003), K.navy);
+    st.fill(q(0.2, 0.8, 0.62, 0.95), K.white);
+    st.fill(q(0.34, 0.66, 0.12, 0.5), K.navy);
+    st.fill(C(x0 + w * 0.5, z0 + h * 0.5, w * 0.16, at + 0.004), K.navy);
+  } else if (kind === 'leaves') {
+    st.fill(q(0, 1, 0, 1), K.white);
+    st.fill(q(0.12, 0.88, 0.14, 0.86), K.greyDeep);
+    for (let i = 0; i < 7; i++) {
+      const a = 0.22 + (i % 3) * 0.26;
+      const b = 0.22 + Math.floor(i / 3) * 0.24;
+      st.fill(q(a - 0.06, a + 0.06, b - 0.02, b + 0.12), K.white);
+    }
+  } else if (kind === 'wave') {
+    // a great wave curling over a small mountain, navy on cream
+    st.fill(q(0, 1, 0, 1), K.cream);
+    st.fill(q(0.1, 0.9, 0.16, 0.8), K.stone);
+    st.fill(C(x0 + w * 0.36, z0 + h * 0.48, w * 0.24, at + 0.003), K.navy);
+    st.fill(C(x0 + w * 0.42, z0 + h * 0.44, w * 0.15, at + 0.004), K.stone);
+    st.fill(q(0.1, 0.9, 0.16, 0.3), K.blue);
+    st.fill(C(x0 + w * 0.7, z0 + h * 0.3, w * 0.06, at + 0.005), K.white);
+  } else if (kind === 'portrait') {
+    // a bold portrait: a pale face, a coral fan, dark hair, on graphite
+    st.fill(q(0, 1, 0, 1), K.graphite);
+    st.fill(C(x0 + w * 0.5, z0 + h * 0.74, w * 0.32, at + 0.003), K.ochre);
+    st.fill(C(x0 + w * 0.5, z0 + h * 0.5, w * 0.26, at + 0.004), K.ink);
+    st.fill(C(x0 + w * 0.5, z0 + h * 0.46, w * 0.19, at + 0.005), K.cream);
+    st.fill(q(0.38, 0.5, 0.42, 0.47), K.coral);
+    st.fill(q(0.2, 0.8, 0, 0.22), K.blueDeep);
   } else {
     st.fill(q(0, 1, 0, 1), K.blush);
     st.fill(C(x0 + w * 0.5, z0 + h * 0.5, Math.min(w, h) * 0.3, at + 0.003), K.cream);
@@ -123,13 +154,13 @@ export function clockY(st: Stage, xc: number, zc: number, r: number): void {
 }
 
 /** A shelf board on the right wall at height z, with things on it. */
-export function shelfY(st: Stage, x0: number, x1: number, z: number, o: { col?: Paint; on?: On } = {}): void {
+export function shelfY(st: Stage, x0: number, x1: number, z: number, o: { col?: Paint; on?: On; d?: number } = {}): void {
   st.add(
     (x0 + x1) / 2,
     0.1,
     () => {
       st.wallShadow(quadY(x0 + 0.03, x1 + 0.03, z - 0.14, z - 0.02, 0.012), 0.1);
-      st.box(x0, 0.012, z, x1 - x0, 0.2, 0.035, st.paint(o.col, st.col.oak));
+      st.box(x0, 0.012, z, x1 - x0, o.d ?? 0.2, 0.035, st.paint(o.col, st.col.oak));
       o.on?.(z + 0.035);
     },
     -4,

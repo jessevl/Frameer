@@ -5,6 +5,7 @@
  */
 export * from './effects';
 export * from './furniture';
+export * from './interior';
 export * from './kitchen';
 export * from './light';
 export * from './media';
