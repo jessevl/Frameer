@@ -5,7 +5,7 @@
  */
 export { Rail, RailLink, RAIL_ACTIVE, type RailProps, type RailSection } from './Rail';
 export { RailFoot, type RailFootProps } from './RailFoot';
-export { AppSwitcher, type AppSwitcherProps } from './AppSwitcher';
+export { AppSwitcher, SuiteAppsList, type AppSwitcherProps, type SuiteAppsListProps } from './AppSwitcher';
 export { SyncDot, type SyncDotProps, type SyncState } from './SyncDot';
 export { parseSuiteApps, resetSuiteApps, useSuiteApps, type SuiteLink } from './suiteApps';
 export { DockedBar, type DockedBarPanel, type DockedBarProps } from './DockedBar';

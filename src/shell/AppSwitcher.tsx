@@ -2,8 +2,9 @@
  * @file AppSwitcher.tsx
  * @description The suite's app switcher (owner, 2026-12-01), at the top of the rail's foot (RailFoot `apps`), where the sync picture used to be. A 40 px rail button with nine dots opens a menu beside the rail: "Suite apps", this app first (marked current), then every other installed app with its mark, its name and its address, each a link that opens it in this tab. It draws nothing when no other app is known, so an app Yard did not install, or one installed alone, has no switcher (the list comes from Yard through `useSuiteApps`).
  * The menu works as a native one: it opens on the first other app, Arrow up and down wrap, Home and End jump, Escape and Tab close it, and focus returns to the button; a press outside closes it too. It is drawn in a portal so the rail's clipping cannot cut it.
+ * `SuiteAppsList` is the same list for a phone, which has no rail: a "Suite apps" heading and the other apps as plain links (48 px rows), for an app's More menu or sheet, or its Settings page where it has no More. It also draws nothing without another app.
  * Needs the styles in `@frameer/ui/styles/shell.css` (`.fr-switch`).
- * Used by: the apps' rails.
+ * Used by: the apps' rails (AppSwitcher) and phone More menus (SuiteAppsList).
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -124,5 +125,39 @@ export function AppSwitcher({ current, apps, currentUrl }: AppSwitcherProps) {
           )
         : null}
     </>
+  );
+}
+
+export interface SuiteAppsListProps extends AppSwitcherProps {
+  /** The heading above the list; "Suite apps" by default. */
+  heading?: string;
+  /** Runs after a link is pressed (close the sheet or menu that holds the list). */
+  onNavigate?: () => void;
+}
+
+/** The phone's app switcher: the other installed apps as links under a heading, for a More menu or sheet. Nothing without another app. */
+export function SuiteAppsList({ current, apps, heading = 'Suite apps', onNavigate }: SuiteAppsListProps) {
+  const others = apps.filter((a) => a.app !== current);
+  const headingId = useId();
+  if (others.length === 0) return null;
+  return (
+    <nav aria-labelledby={headingId} data-testid="suite-apps-list">
+      <div id={headingId} className="fr-switch-head">
+        {heading}
+      </div>
+      <ul className="m-0 list-none p-0">
+        {others.map((a) => (
+          <li key={a.app}>
+            <a href={a.url} className="fr-switch-item" data-testid={`suite-apps-${a.app}`} onClick={onNavigate}>
+              <Mark app={a.app} />
+              <span className="min-w-0">
+                <span className="fr-switch-name block">{a.name}</span>
+                <span className="fr-switch-host block">{host(a.url)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

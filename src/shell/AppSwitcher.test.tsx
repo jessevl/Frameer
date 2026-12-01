@@ -3,9 +3,9 @@
  * @description parseSuiteApps keeps known apps with http(s) addresses once, in the suite's order; useSuiteApps loads once and survives a failure; AppSwitcher draws nothing without other apps, opens a menu of links with this app marked current, moves with the arrow keys, closes on Escape with focus back on the button, and passes axe.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { axeViolations } from '../test/axe';
-import { AppSwitcher } from './AppSwitcher';
+import { AppSwitcher, SuiteAppsList } from './AppSwitcher';
 import { parseSuiteApps, resetSuiteApps, useSuiteApps, type SuiteLink } from './suiteApps';
 
 const APPS: SuiteLink[] = [
@@ -108,6 +108,25 @@ describe('AppSwitcher', () => {
   it('passes axe while open', async () => {
     render(<AppSwitcher current="yard" apps={APPS} />);
     fireEvent.click(screen.getByRole('button', { name: 'Switch app' }));
+    expect(await axeViolations()).toEqual([]);
+  });
+});
+
+describe('SuiteAppsList', () => {
+  it('lists the other apps as links under a heading, and runs onNavigate on a press', () => {
+    const onNavigate = vi.fn();
+    render(<SuiteAppsList current="drift" apps={APPS} onNavigate={onNavigate} />);
+    const nav = screen.getByRole('navigation', { name: 'Suite apps' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://harbour.home', 'https://nas.local']);
+    fireEvent.click(links[0] as HTMLElement);
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws nothing without another app, and passes axe', async () => {
+    const { container, rerender } = render(<SuiteAppsList current="drift" apps={[APPS[0] as SuiteLink]} />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<SuiteAppsList current="drift" apps={APPS} />);
     expect(await axeViolations()).toEqual([]);
   });
 });
