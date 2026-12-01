@@ -11,5 +11,6 @@ export * from './house';
 export * from './outline';
 export * from './closeup';
 export * from './scene';
+export * from './render';
 export * from './HousePicture';
 export * as objects from './objects';

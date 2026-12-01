@@ -6,8 +6,9 @@
  */
 import { colorsFor, dk, type Paint } from './colors';
 import { placeItems, type Item } from './items';
+import { snapToScene, usedColours } from './render';
 import { domCanvas, grade, grain, needsLightPass, postOnly } from './light';
-import { C30, Stage, envFor, rr, type Pt2 } from './stage';
+import { Stage, envFor, rr, type Pt2 } from './stage';
 import { DEFAULT_STYLE, makeStyle } from './styles';
 import type { Mark, Picture, PictureOptions } from './house';
 
@@ -57,15 +58,16 @@ export interface CloseupScene {
 /** Draws a close-up. */
 export function drawCloseup(scene: CloseupScene, o: PictureOptions = {}): Picture {
   const colors = colorsFor(o.palette);
-  const style = makeStyle(o.style ?? DEFAULT_STYLE, colors);
+  const style = makeStyle(o.style ?? DEFAULT_STYLE, colors, o.render);
+  const kx = style.render.kx;
   const time = o.time ?? 'day';
   const env = envFor(time, style, { dark: o.dark, t: o.t, styleNight: false });
   const dpr = o.dpr ?? 2;
   const make = o.canvas ?? domCanvas;
   const pad = o.pad ?? 12;
   const e = scene.extent;
-  const L = (e.x0 - e.y1) * C30;
-  const R = (e.x1 - e.y0) * C30;
+  const L = (e.x0 - e.y1) * kx;
+  const R = (e.x1 - e.y0) * kx;
   const T = (e.x0 + e.y0) / 2 - e.zt;
   const B = (e.x1 + e.y1) / 2 + 0.5;
   let s = o.s ?? 40;
@@ -112,8 +114,9 @@ export function drawCloseup(scene: CloseupScene, o: PictureOptions = {}): Pictur
   st.flush();
   if (env.night) st.light((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, 0.3, { r: 6, col: [215, 220, 245], a: 0.6, clip: null });
   const out = needsLightPass(st) ? grade(cv, st, make) : postOnly(cv, st);
-  grain(out, 0.03, make);
-  if (base) {
+  grain(out, style.render.name === 'clay' ? 0.03 : style.grain, make);
+  if (style.render.pixel) snapToScene(out, usedColours.get(st.c) ?? []);
+  if (base && !style.render.pixel) {
     const o2 = out.getContext('2d');
     if (o2) {
       o2.save();

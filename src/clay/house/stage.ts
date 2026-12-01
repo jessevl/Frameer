@@ -7,6 +7,7 @@
 import { mix } from '../../icons/palette';
 import { Clay, type ClayPalette, type Material, type Point3 } from '../clay';
 import { dk, lt, rgba, WARM, type Colors, type Paint, type RGB } from './colors';
+import { drawCutouts, renderContext } from './render';
 import type { Style } from './styles';
 
 export const TAU = Math.PI * 2;
@@ -196,10 +197,11 @@ export class Stage {
     colors: Colors,
     readonly dpr: number,
   ) {
-    this.c = c;
+    this.c = renderContext(c, style.render, s);
     this.s = s;
     this.col = colors;
-    this.K = new Clay(c, ox, oy, s, KITPAL);
+    this.K = new Clay(this.c, ox, oy, s, KITPAL);
+    this.K.kx = style.render.kx;
   }
 
   /** A stage on the same canvas, lower by `dz` (a garden under the floor), sharing the light, post layer and marks. */
@@ -635,7 +637,9 @@ export class Stage {
     while (this.items.length) {
       const batch = this.items;
       this.items = [];
-      batch.sort((a, b) => a.k - b.k).forEach((it) => it.fn());
+      const sorted = batch.sort((a, b) => a.k - b.k);
+      if (this.style.render.cutout) drawCutouts(this.c, sorted.map((it) => it.fn), this.s);
+      else sorted.forEach((it) => it.fn());
     }
   }
 

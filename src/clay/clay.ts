@@ -87,10 +87,13 @@ export class Clay {
    */
   pre: ((x: number, y: number) => readonly [number, number]) | null = null;
 
+  /** Screen x per plan unit: cos 30° for true isometric, 1 for pixel art's 2:1 grid (house/render.ts). */
+  kx = COS30;
+
   /** Screen position of a point. */
   p(x: number, y: number, z: number): [number, number] {
     if (this.pre) [x, y] = this.pre(x, y);
-    return [this.ox + (x - y) * COS30 * this.s, this.oy + (x + y) * 0.5 * this.s - z * this.s];
+    return [this.ox + (x - y) * this.kx * this.s, this.oy + (x + y) * 0.5 * this.s - z * this.s];
   }
 
   path(pts: readonly Point3[]): void {
@@ -153,7 +156,7 @@ export class Clay {
   /** The screen ellipse of a circle of radius r lying flat at (x, y, z): center and radii. */
   ell(x: number, y: number, z: number, r: number): [number, number, number, number] {
     const [cx, cy] = this.p(x, y, z);
-    return [cx, cy, 1.2247 * r * this.s, 0.7071 * r * this.s];
+    return [cx, cy, (this.kx === COS30 ? 1.2247 : this.kx * Math.SQRT2) * r * this.s, 0.7071 * r * this.s];
   }
 
   disc(x: number, y: number, z: number, r: number, fill: string): this {

@@ -9,6 +9,7 @@ import { placeItems, type Item } from './items';
 import { along, centroid, grown, innerPoint, oriented, solidRuns, walls as wallSegs, type WallSeg } from './outline';
 import { domCanvas, grade, grain, needsLightPass, postOnly, type CanvasMaker } from './light';
 import { C30, Stage, TAU, envFor, hsh, rr, type Pt2, type TimeOfDay } from './stage';
+import { snapToScene, usedColours, type RenderName } from './render';
 import { DEFAULT_STYLE, makeStyle, type Style, type StyleName } from './styles';
 import { mix } from '../../icons/palette';
 import type { ClayPalette } from '../clay';
@@ -158,6 +159,8 @@ export interface PictureOptions {
   /** The picture's clock in ms, for scenes that move. */
   t?: number;
   canvas?: CanvasMaker;
+  /** How the engine paints (render.ts, a test): `clay` by default. `pixel` returns the art at its own resolution; draw it scaled up without smoothing. */
+  render?: RenderName;
 }
 
 /** A drawn picture: the canvas (device pixels), its size in CSS pixels, the scale and where named things are. */
@@ -797,7 +800,7 @@ function shown(scene: HouseScene): Shown {
 }
 
 /** The picture's extent at scale s (1: scene units), without padding: left, right, top, bottom around the origin. */
-export function houseExtent(scene: HouseScene, s = 1): { l: number; r: number; t: number; b: number } {
+export function houseExtent(scene: HouseScene, s = 1, kx = C30): { l: number; r: number; t: number; b: number } {
   const { floors, area } = shown(scene);
   const step = scene.step ?? [0, 0];
   let l = 1e9;
@@ -811,7 +814,7 @@ export function houseExtent(scene: HouseScene, s = 1): { l: number; r: number; t
     const y0 = pl && L ? L.y - 0.1 : -0.3;
     const x1 = pl && L ? L.x + L.w + 0.1 : (scene.only ? area.w : f.w) + 0.3;
     const y1 = pl && L ? L.y + L.d + 0.1 : (scene.only ? area.d : f.d) + 0.3;
-    const e = { l: (x0 - y1) * C30, r: (x1 - y0) * C30, t: (x0 + y0) / 2 - WALL_H - 0.1, b: (x1 + y1) / 2 + (pl ? 0.5 : 0.36) };
+    const e = { l: (x0 - y1) * kx, r: (x1 - y0) * kx, t: (x0 + y0) / 2 - WALL_H - 0.1, b: (x1 + y1) / 2 + (pl ? 0.5 : 0.36) };
     l = Math.min(l, e.l * s + i * step[0] * s);
     r = Math.max(r, e.r * s + i * step[0] * s);
     t = Math.min(t, e.t * s - i * step[1] * s);
@@ -823,18 +826,19 @@ export function houseExtent(scene: HouseScene, s = 1): { l: number; r: number; t
 /** Draws a house picture. */
 export function drawHouse(scene: HouseScene, o: PictureOptions = {}): Picture {
   const colors = colorsFor(o.palette);
-  const style: Style = makeStyle(o.style ?? DEFAULT_STYLE, colors);
+  const style: Style = makeStyle(o.style ?? DEFAULT_STYLE, colors, o.render);
+  const kx = style.render.kx;
   const time = o.time ?? 'day';
   const env = envFor(time, style, { dark: o.dark, candles: !!scene.candles && time !== 'day', t: o.t });
   const dpr = o.dpr ?? 2;
   const make = o.canvas ?? domCanvas;
   const pad = o.pad ?? 14;
-  const unit = houseExtent(scene);
+  const unit = houseExtent(scene, 1, kx);
   const g = scene.grid ? 1.1 : 0;
   let s = o.s ?? 30;
   if (o.fit) s = Math.max(0.01, Math.min((o.fit.w - pad * 2) / (unit.r - unit.l + g * 2), (o.fit.h - pad * 2) / (unit.b - unit.t + g)));
   // In pixels, in the concept's order of rounding, so a picture at a given scale has the concept's size.
-  const ext = houseExtent(scene, s);
+  const ext = houseExtent(scene, s, kx);
   const gp = g * s;
   const wpx = o.fit ? o.fit.w : Math.ceil(ext.r - ext.l + pad * 2 + gp * 2);
   const hpx = o.fit ? o.fit.h : Math.ceil(ext.b - ext.t + pad * 2 + gp);
@@ -852,7 +856,7 @@ export function drawHouse(scene: HouseScene, o: PictureOptions = {}): Picture {
   const shadows: Path2D[] = [];
   let first: Stage | null = null;
   floors.forEach((floor, i) => {
-    const st = new Stage(c, ox + i * step[0] * s - (area.x - area.y) * C30 * s, oy - i * step[1] * s - ((area.x + area.y) / 2) * s, s, env, style, colors, dpr);
+    const st = new Stage(c, ox + i * step[0] * s - (area.x - area.y) * kx * s, oy - i * step[1] * s - ((area.x + area.y) / 2) * s, s, env, style, colors, dpr);
     if (first) st.share(first);
     else first = st;
     if (scene.grid)
@@ -880,9 +884,10 @@ export function drawHouse(scene: HouseScene, o: PictureOptions = {}): Picture {
   if (!st) return { canvas: cv, w: wpx, h: hpx, s, marks: {} };
   const out = needsLightPass(st) ? grade(cv, st, make) : postOnly(cv, st);
   grain(out, style.grain, make);
+  if (style.render.pixel) snapToScene(out, usedColours.get(st.c) ?? []);
   // The soft shadow each floor rests on, behind everything.
   const o2 = out.getContext('2d');
-  if (o2) {
+  if (o2 && !style.render.pixel) {
     o2.save();
     o2.setTransform(dpr, 0, 0, dpr, 0, 0);
     o2.globalCompositeOperation = 'destination-over';

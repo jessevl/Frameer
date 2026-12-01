@@ -6,6 +6,7 @@
  */
 import { mix } from '../../icons/palette';
 import { lum, rgbOf, toHex, type Colors, type MaterialName } from './colors';
+import { RENDERS, type Render, type RenderName } from './render';
 
 /** The styles, by name: A `rich`, B `clay`, C `birch`, D `stone`, E `lantern`, F `blush`, G `half` (the default), H `stoneclay`, I `clayoak`. */
 export type StyleName = 'rich' | 'clay' | 'birch' | 'stone' | 'blush' | 'half' | 'stoneclay' | 'clayoak' | 'lantern';
@@ -107,12 +108,15 @@ export const PROTECTED: ReadonlySet<string> = new Set(['#63BE84', '#F0705A', '#B
 /** A style ready to draw with: its finish and the colour transform. */
 export interface Style extends Finish {
   name: StyleName;
+  /** How the engine paints (render.ts): `clay` as always. */
+  render: Render;
   /** A `#RRGGBB` colour as the style draws it; anything else (rgba, gradients) unchanged. */
   xf: (c: string) => string;
 }
 
 /** The style `name` for the materials in use (`colors` decides which hex each kept material has). */
-export function makeStyle(name: StyleName, colors: Colors): Style {
+export function makeStyle(name: StyleName, colors: Colors, renderName: RenderName = 'clay'): Style {
+  const render = RENDERS[renderName];
   const def = STYLES[name];
   const finish: Finish = {
     plain: def.plain ?? false,
@@ -124,9 +128,10 @@ export function makeStyle(name: StyleName, colors: Colors): Style {
     softShadow: def.softShadow ?? 1,
     round: def.round ?? 1,
     glowBoost: def.glowBoost ?? 1,
+    ...render.finish,
   };
   const r = def.ramp;
-  if (!r) return { name, ...finish, xf: (c) => c };
+  if (!r) return { name, render, ...finish, xf: (c) => c };
   const keep = new Map<string, number>();
   for (const [k, v] of Object.entries(def.keep ?? {}) as [MaterialName, number][]) keep.set(colors[k].toUpperCase(), v);
   const base = (c: string) => {
@@ -147,5 +152,5 @@ export function makeStyle(name: StyleName, colors: Colors): Style {
     memo.set(u, out);
     return out;
   };
-  return { name, ...finish, xf };
+  return { name, render, ...finish, xf };
 }
