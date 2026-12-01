@@ -1,6 +1,6 @@
 /**
  * @file DockedBar.tsx
- * @description The desktop top bar, docked to the top of the stage's card and spanning the stage and the side panel: the breadcrumb at the left (`crumbs`, usually a PillHeader with `bar`), a `middle` slot (Drift's save indicator and who is here), and the view's tools at the right (`trailing`, usually BarTools). Above an open side panel sits the panel's half: its heading and the hide toggle (`panel`). Translucent (`--bar` with a backdrop blur), so what scrolls under it shows through (shell.css has the solid fallback). The tools are a container (`@container/bar`), so a tool can show more when the bar is wide.
+ * @description The desktop top bar, docked to the top of the stage's card and spanning the stage and the side panel: the breadcrumb at the left (`crumbs`, usually a PillHeader with `bar`) with `status` right after it (the sync dot, SyncDot), a `middle` slot (Drift's save indicator and who is here), and the view's tools at the right (`trailing`, usually BarTools). Above an open side panel sits the panel's half: its heading and the hide toggle (`panel`). Translucent (`--bar` with a backdrop blur), so what scrolls under it shows through (shell.css has the solid fallback). The tools are a container (`@container/bar`), so a tool can show more when the bar is wide.
  * Below the SidePanel's overlay width (`panel.overlayBelow`, default 1024 px) the panel floats over the stage, so the bar spans the window and draws no half. The tools shrink and scroll sideways instead of running over the panel half; the crumbs keep 9 rem.
  * The panel's half follows the panel's width (340 px, 480 px while a form is open) so the two line up; `panel.slide` moves it with a sliding SidePanel.
  * Used by: the app shell.
@@ -26,6 +26,8 @@ export interface DockedBarPanel {
 
 export interface DockedBarProps {
   crumbs: ReactNode;
+  /** Drawn right after the crumbs: the sync dot (SyncDot). */
+  status?: ReactNode;
   middle?: ReactNode;
   trailing?: ReactNode;
   panel?: DockedBarPanel;
@@ -37,7 +39,7 @@ export interface DockedBarProps {
   [data: `data-${string}`]: string | number | boolean | undefined;
 }
 
-export function DockedBar({ crumbs, middle, trailing, panel, testId, stopAtPanel = false, ...rest }: DockedBarProps) {
+export function DockedBar({ crumbs, status, middle, trailing, panel, testId, stopAtPanel = false, ...rest }: DockedBarProps) {
   const width = usePanelWidth(panel?.wide);
   const narrow = usePanelOverlay(panel?.overlayBelow ?? PANEL_OVERLAY_BELOW);
   const phone = useIsMobile();
@@ -60,7 +62,10 @@ export function DockedBar({ crumbs, middle, trailing, panel, testId, stopAtPanel
     >
       <div className="@container/bar flex h-full min-w-0 flex-1 items-center gap-2 pl-2.5 pr-3.5">
         {/* The crumbs keep 9 rem and elide inside it (overflow hidden); the tools give way before them (BarTools shrinks and scrolls), so nothing paints over the panel half. */}
-        <div data-bar-crumbs="" className="flex min-w-[9rem] flex-1 overflow-hidden">{crumbs}</div>
+        <div data-bar-crumbs="" className="flex min-w-[9rem] flex-1 items-center overflow-hidden">
+          {crumbs}
+          {status}
+        </div>
         {middle}
         {trailing}
       </div>

@@ -23,24 +23,35 @@ function Stage({ children }: { children: React.ReactNode }) {
 }
 
 describe('PhoneHeader', () => {
-  it('has the mark, the compact title, the tools pill and the large title as the page heading', () => {
+  it('has the mark, the title in the bar, the tools and the large title as the page heading', () => {
     render(
       <Stage>
         <PhoneHeader title="Calendar" leading={<span data-testid="mark" />} tools={<PhoneTool label="Details" onClick={vi.fn()}>i</PhoneTool>} />
       </Stage>,
     );
     expect(screen.getByTestId('mark')).toBeInTheDocument();
+    // The bar's title always shows; it is hidden from assistive tech while the large title is the heading.
+    expect(screen.getByTestId('phone-title')).toHaveTextContent('Calendar');
+    expect(screen.getByTestId('phone-title')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByRole('heading', { level: 1, name: 'Calendar' })).toHaveAttribute('id', 'stage-title');
     expect(screen.getByRole('toolbar', { name: 'Tools' })).toContainElement(screen.getByRole('button', { name: 'Details' }));
   });
 
-  it('draws a back button with the parent\'s name in place of the mark', () => {
+  it('draws a back chevron, without the parent\'s name, in place of the mark', () => {
     const onClick = vi.fn();
-    render(<PhoneHeader title="Anna" leading={<span data-testid="mark" />} back={{ label: 'Back to People', name: 'People', onClick }} />);
+    render(<PhoneHeader title="Anna" leading={<span data-testid="mark" />} back={{ label: 'Back to People', onClick }} />);
     expect(screen.queryByTestId('mark')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Back to People' }));
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('People')).toBeInTheDocument();
+    expect(screen.queryByText('People')).toBeNull();
+  });
+
+  it('puts the status right after the title, before the tools', () => {
+    render(<PhoneHeader title="Mail" status={<i data-testid="status" />} tools={<PhoneTool label="Details" onClick={vi.fn()}>i</PhoneTool>} />);
+    const title = screen.getByTestId('phone-title');
+    const status = screen.getByTestId('status');
+    expect(title.nextElementSibling).toBe(status);
+    expect(status.compareDocumentPosition(screen.getByRole('toolbar')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('opens something from the subtitle when it is a button, and shows a quiet one otherwise', () => {
@@ -53,12 +64,13 @@ describe('PhoneHeader', () => {
     expect(screen.getByText('12 unread')).toBeInTheDocument();
   });
 
-  it('can leave out the large title, keep the compact pill (compact) or make the title decorative', () => {
+  it('can leave out the large title (largeTitle, compact) or make the title decorative', () => {
     const { rerender } = render(<PhoneHeader title="Reader" largeTitle={false} />);
     expect(screen.queryByTestId('large-title')).toBeNull();
     rerender(<PhoneHeader title="Reader" compact />);
     expect(screen.queryByTestId('large-title')).toBeNull();
-    expect(screen.getByText('Reader')).toHaveAttribute('data-compact', 'true');
+    expect(screen.getByTestId('phone-title')).toHaveTextContent('Reader');
+    expect(screen.getByTestId('phone-title')).not.toHaveAttribute('aria-hidden');
     rerender(<PhoneHeader title="Files" decorative />);
     expect(screen.queryByRole('heading', { name: 'Files' })).toBeNull();
     expect(screen.getByTestId('large-title').querySelector('h2')).toHaveAttribute('aria-hidden', 'true');

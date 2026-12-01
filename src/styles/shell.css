@@ -22,3 +22,129 @@
   --stage-top: 0px;
 }
 
+
+/* ---------- the sync dot (SyncDot), right after the title in the docked bar and the phone bar ---------- */
+.fr-sync {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: 2px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+}
+a.fr-sync,
+button.fr-sync {
+  cursor: pointer;
+}
+a.fr-sync:hover,
+button.fr-sync:hover {
+  background: var(--hover);
+}
+.fr-sync:focus-visible {
+  box-shadow: 0 0 0 2px var(--coral-line);
+}
+.fr-sync > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0.5;
+}
+.fr-sync[data-state='syncing'] > i {
+  background: var(--ink-2);
+  opacity: 1;
+  animation: fr-sync-breathe 1.4s ease-in-out infinite;
+}
+.fr-sync[data-state='waiting'] > i {
+  background: var(--color-amber-500, #f59e0b);
+  opacity: 1;
+}
+.fr-sync[data-state='offline'] > i {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+  opacity: 1;
+}
+.fr-sync[data-state='error'] > i {
+  background: var(--coral);
+  opacity: 1;
+}
+@keyframes fr-sync-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+}
+@media (max-width: 767px) {
+  .fr-sync {
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr-sync[data-state='syncing'] > i {
+    animation: none;
+  }
+}
+
+/* ---------- the app switcher (AppSwitcher), from the foot of the rail ---------- */
+.fr-switch {
+  position: fixed;
+  z-index: 60;
+  width: 264px;
+  padding: 6px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow-float);
+}
+.fr-switch-head {
+  padding: 8px 10px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.fr-switch-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  outline: none;
+}
+a.fr-switch-item:hover,
+a.fr-switch-item:focus-visible {
+  background: var(--hover);
+}
+a.fr-switch-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral-line);
+}
+.fr-switch-item[aria-current='true'] {
+  background: var(--coral-soft);
+}
+.fr-switch-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.fr-switch-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.fr-switch-host {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

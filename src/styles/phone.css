@@ -1,6 +1,6 @@
 /*
  * @file phone.css
- * @description The phone chrome: the header row (the app's mark or a back button, a compact title pill that fades in as the list scrolls, and one tools pill), the large title under it, and the frosted floating tab bar (66 px, radius 26, inset 14 px, 22 px above the bottom edge). Tokens only, so light and dark follow. The scroll reaches the header as `--title-p` (0 to 1), written to the stage by PhoneHeader.
+ * @description The phone chrome: the docked bar (edge to edge under the status bar, the desktop bar's height, translucent `--bar` and its hairline; the app's mark or a back chevron, the title always shown at the left, an optional status such as the sync dot, then the tools as flat 44 px icons), the large title under it, and the frosted floating tab bar (66 px, radius 26, inset 14 px, 22 px above the bottom edge). Tokens only, so light and dark follow. The scroll reaches the header as `--title-p` (0 to 1), written to the stage by PhoneHeader; it collapses the large title.
  * Based on harbour@feat/m5.5:frontend/src/styles/phone-chrome.css (`hb-` renamed `fr-`), which came from lighthouse@83d9bac
  * Used by: PhoneHeader, PhoneTabBar.
  */
@@ -9,19 +9,29 @@
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ---------- the header row and the large title ---------- */
+/* ---------- the docked bar and the large title ---------- */
 .fr-phead {
   position: relative;
   z-index: 30;
   flex-shrink: 0;
-  padding: max(var(--safe-area-top), 12px) 16px 0;
+  padding-top: var(--safe-area-top);
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
 }
 .fr-phead-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 48px;
+  gap: 4px;
+  height: var(--bar-height, 56px);
+  padding: 0 6px 0 14px;
 }
+.fr-phead-space {
+  flex: 1;
+  min-width: 0;
+}
+/* The back chevron: flat, its glyph lined up with the mark's edge. */
 .fr-pb {
   all: unset;
   box-sizing: border-box;
@@ -29,9 +39,8 @@
   flex: none;
   width: 44px;
   height: 44px;
+  margin-inline-start: -12px;
   border-radius: 999px;
-  background: var(--paper);
-  box-shadow: var(--shadow-pill);
   display: grid;
   place-items: center;
   color: var(--ink);
@@ -39,34 +48,17 @@
 .fr-pb:focus-visible {
   box-shadow: 0 0 0 2px var(--coral-line);
 }
-/* The back button of a nested page carries the parent's name. */
-.fr-pb[data-named] {
-  width: auto;
-  max-width: 45%;
-  gap: 2px;
-  padding: 0 14px 0 10px;
+.fr-phead-row > .fr-phead-lead {
   display: flex;
-  align-items: center;
+  flex: none;
+  margin-inline-end: 6px;
 }
-.fr-pb-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
-}
-/* One pill for the tools. */
+/* The tools: flat icon buttons, no pill. */
 .fr-ptools {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 2px;
-  height: 48px;
-  padding: 0 4px 0 8px;
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: var(--shadow-pill);
+  gap: 0;
 }
 .fr-pt {
   all: unset;
@@ -78,38 +70,33 @@
   border-radius: 999px;
   display: grid;
   place-items: center;
-  color: var(--ink);
+  color: var(--ink-2);
 }
 .fr-pt:focus-visible {
   box-shadow: 0 0 0 2px var(--coral-line);
 }
 .fr-phead-title {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: var(--shadow-pill);
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  opacity: var(--title-p, 0);
-  pointer-events: none;
 }
-.fr-phead-title[data-compact='true'] {
-  opacity: 1;
+@media (prefers-reduced-transparency: reduce) {
+  .fr-phead {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .fr-lt {
   flex-shrink: 0;
   overflow: hidden;
-  padding: 4px 20px 0;
+  padding: 8px 16px 0;
   height: calc(var(--lt-h, 46px) * (1 - var(--title-p, 0)));
   opacity: calc(1 - var(--title-p, 0) * 1.4);
 }

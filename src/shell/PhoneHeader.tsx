@@ -1,7 +1,7 @@
 /**
  * @file PhoneHeader.tsx
- * @description The phone header: a row with the app's mark (or a back button, which can carry the parent's name), a compact title pill that fades in as the list scrolls, optional `actions`, and one tools pill (`tools`: `PhoneTool` buttons); under it the large title with an optional subtitle. Scrolling the stage collapses the large title (`useLargeTitleScroll`).
- * Per-app differences are props: `largeTitle` (off for a screen with its own heading), `compact` (keeps the compact pill showing and hides the large title: Lighthouse), `center` (replaces the compact pill and stays visible), `decorative` (the large title is an aria-hidden `h2`, as Drift's, because the page has its own heading), `headingId` (`stage-title` by default), `onSubtitle` (the subtitle opens something and is drawn as a button), `scrollKey` (the route; restarts the scroll tracking).
+ * @description The phone's docked bar, the desktop DockedBar's counterpart (owner, 2026-12-01): edge to edge under the status bar, translucent with a hairline. At the left the app's mark (`leading`, 30 px) or, on a nested page, a back chevron (never the parent's name: the title beside it says where you are); then the title, always shown; then `status` (the sync dot, SyncDot) right after it; at the right `actions` and the tools (`tools`: `PhoneTool` buttons) as flat 44 px icons, at most three. Under the bar the large title with an optional subtitle; scrolling the stage collapses it (`useLargeTitleScroll`).
+ * Per-app differences are props: `largeTitle` (off for a screen with its own heading), `compact` (no large title: Lighthouse), `center` (replaces the title, for a screen that draws its own), `decorative` (the large title is an aria-hidden `h2`, as Drift's, because the page has its own heading), `headingId` (`stage-title` by default), `onSubtitle` (the subtitle opens something and is drawn as a button), `scrollKey` (the route; restarts the scroll tracking).
  * Needs the styles in `@frameer/ui/styles/phone.css`.
  * Used by: the app shell's phone layout.
  */
@@ -11,10 +11,8 @@ import { AppLink } from './AppLink';
 import { useLargeTitleScroll } from './largeTitle';
 
 export interface PhoneBack {
-  /** The button's accessible name ("Back to Inbox"). */
+  /** The button's accessible name ("Back to Inbox"); the chevron is drawn alone. */
   label: string;
-  /** The parent's name, drawn beside the arrow; an arrow alone when left out. */
-  name?: string;
   onClick: () => void;
 }
 
@@ -31,8 +29,10 @@ export interface PhoneHeaderProps {
   /** The mark at the row's start; replaced by `back` on a nested page. */
   leading?: ReactNode;
   back?: PhoneBack;
+  /** Drawn right after the title: the sync dot (SyncDot). */
+  status?: ReactNode;
   actions?: ReactNode;
-  /** The contents of the tools pill; no pill when left out. */
+  /** The tools at the right, `PhoneTool` buttons; none when left out. */
   tools?: ReactNode;
   center?: ReactNode;
   compact?: boolean;
@@ -44,7 +44,7 @@ export interface PhoneHeaderProps {
   scrollRoot?: string;
 }
 
-export function PhoneHeader({ title, subtitle, onSubtitle, subtitleLabel, subtitleTestId, scrollers, leading, back, actions, tools, center, compact = false, largeTitle = true, decorative = false, headingId = 'stage-title', scrollKey = '', scrollRoot = 'main' }: PhoneHeaderProps) {
+export function PhoneHeader({ title, subtitle, onSubtitle, subtitleLabel, subtitleTestId, scrollers, leading, back, status, actions, tools, center, compact = false, largeTitle = true, decorative = false, headingId = 'stage-title', scrollKey = '', scrollRoot = 'main' }: PhoneHeaderProps) {
   const ref = useRef<HTMLElement>(null);
   const large = largeTitle && !compact;
   useLargeTitleScroll(ref, large, scrollKey, scrollRoot, scrollers);
@@ -54,18 +54,19 @@ export function PhoneHeader({ title, subtitle, onSubtitle, subtitleLabel, subtit
       <header ref={ref} className="fr-phead" data-mobile-head data-testid="phone-header">
         <div className="fr-phead-row">
           {back ? (
-            <button type="button" className="fr-pb" data-named={back.name ? '' : undefined} onClick={back.onClick} aria-label={back.label}>
-              <ChromeIcon name="chevronLeft" aria-hidden="true" className="h-[19px] w-[19px] flex-none" />
-              {back.name ? <span className="fr-pb-name">{back.name}</span> : null}
+            <button type="button" className="fr-pb" onClick={back.onClick} aria-label={back.label}>
+              <ChromeIcon name="chevronLeft" aria-hidden="true" className="h-[22px] w-[22px] flex-none" />
             </button>
-          ) : (
-            leading
-          )}
+          ) : leading ? (
+            <span className="fr-phead-lead">{leading}</span>
+          ) : null}
           {center ?? (
-            <span className="fr-phead-title" aria-hidden="true" data-compact={compact ? 'true' : undefined}>
+            <span className="fr-phead-title" aria-hidden={large ? true : undefined} data-testid="phone-title">
               {title}
             </span>
           )}
+          {status}
+          <span className="fr-phead-space" />
           {actions}
           {tools ? (
             <div role="toolbar" aria-label="Tools" className="fr-ptools">
@@ -103,7 +104,7 @@ export interface PhoneToolProps {
   'aria-expanded'?: boolean;
 }
 
-/** One button of the tools pill, 44 px: a link with `href`, else a button. `label` is its name; the icon is the children. The ref reaches the element drawn (the button, or the link). */
+/** One tool of the bar, a flat 44 px icon: a link with `href`, else a button. `label` is its name; the icon is the children. The ref reaches the element drawn (the button, or the link). */
 export const PhoneTool = forwardRef<HTMLElement, PhoneToolProps>(function PhoneTool({ label, onClick, href, children, ...rest }, ref) {
   if (href !== undefined) {
     return (
