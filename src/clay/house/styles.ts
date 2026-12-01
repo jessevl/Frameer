@@ -138,7 +138,7 @@ export function makeStyle(name: StyleName, colors: Colors, renderName: RenderNam
     const L = Math.pow(lum(c), r.gamma);
     const b = rgbOf(mix(r.dark, r.light, L));
     const o = rgbOf(c);
-    return toHex(b.map((v, i) => v + (o[i] - v) * r.keep));
+    return toHex(b.map((v, i) => v + ((o[i] ?? v) - v) * r.keep));
   };
   const memo = new Map<string, string>();
   const xf = (c: string): string => {

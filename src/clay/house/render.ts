@@ -69,13 +69,13 @@ let scratch: CanvasRenderingContext2D | null = null;
 export function rgbaOf(col: string): RGBA {
   const m = /^#([0-9a-f]{6})$/i.exec(col);
   if (m) {
-    const n = parseInt(m[1], 16);
+    const n = parseInt(m[1] ?? '0', 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 1];
   }
   const r = /^rgba?\(([^)]+)\)/.exec(col);
   if (r) {
-    const p = r[1].split(/[ ,/]+/).filter(Boolean).map(Number);
-    return [p[0], p[1], p[2], p[3] ?? 1];
+    const p = (r[1] ?? '').split(/[ ,/]+/).filter(Boolean).map(Number);
+    return [p[0] ?? 0, p[1] ?? 0, p[2] ?? 0, p[3] ?? 1];
   }
   if (!scratch && typeof document !== 'undefined') scratch = document.createElement('canvas').getContext('2d');
   if (!scratch) return [0, 0, 0, 1];
@@ -119,7 +119,7 @@ export function renderContext(c: CanvasRenderingContext2D, r: Render, s: number)
     const fades = stops.some(([, q]) => q[3] < 0.05) && stops.some(([, q]) => q[3] > 0.05);
     if (fades && !r.highlights) return 'rgba(0,0,0,0)';
     if (r.grad === 'flat') {
-      const at = stops[Math.min(stops.length - 1, Math.floor(stops.length * 0.4))][1];
+      const at = stops[Math.min(stops.length - 1, Math.floor(stops.length * 0.4))]![1];
       return fades ? 'rgba(0,0,0,0)' : css(at);
     }
     const out = (t[g.kind] as (...a: number[]) => CanvasGradient)(...g.args);
@@ -141,10 +141,13 @@ export function renderContext(c: CanvasRenderingContext2D, r: Render, s: number)
       out.addColorStop(Math.min(1, cut + 0.001), 'rgba(0,0,0,0)');
       return out;
     }
-    if (stops.length === 2 && Math.abs(stops[0][1][0] - stops[1][1][0]) + Math.abs(stops[0][1][1] - stops[1][1][1]) < 40) return css(stops[0][1]);
+    const [first, second] = stops;
+    if (stops.length === 2 && first && second && Math.abs(first[1][0] - second[1][0]) + Math.abs(first[1][1] - second[1][1]) < 40) return css(first[1]);
     stops.forEach(([o, q], i) => {
-      const lo = i ? (stops[i - 1][0] + o) / 2 : 0;
-      const hi = i < stops.length - 1 ? (o + stops[i + 1][0]) / 2 : 1;
+      const prev = stops[i - 1];
+      const next = stops[i + 1];
+      const lo = prev ? (prev[0] + o) / 2 : 0;
+      const hi = next ? (o + next[0]) / 2 : 1;
       out.addColorStop(lo, css(q));
       out.addColorStop(Math.max(lo, hi - 0.0001), css(q));
     });
@@ -248,7 +251,7 @@ export function renderContext(c: CanvasRenderingContext2D, r: Render, s: number)
         Reflect.set(t, k, val);
         if (k === 'fillStyle') {
           const now = String(t.fillStyle);
-          fillCol = typeof t.fillStyle === 'string' ? rgbaOf(now) : keys.length ? rgbaOf(keys[0]) : null;
+          fillCol = typeof t.fillStyle === 'string' ? rgbaOf(now) : keys[0] !== undefined ? rgbaOf(keys[0]) : null;
           if (fillCol && fillCol[3] < 0.95) fillCol = null;
           fillKeys = new Set([now, ...keys]);
           shaded = keys.length > 0;
@@ -375,7 +378,7 @@ export function snapToScene(cv: HTMLCanvasElement, colours: Iterable<string>): v
     const k = q.map((v) => Math.round(v / 6)).join(',');
     if (seen.has(k)) return;
     seen.add(k);
-    pal.push([clamp(q[0]), clamp(q[1]), clamp(q[2])]);
+    pal.push([clamp(q[0] ?? 0), clamp(q[1] ?? 0), clamp(q[2] ?? 0)]);
   };
   for (const q of base) {
     put(q);
@@ -388,29 +391,28 @@ export function snapToScene(cv: HTMLCanvasElement, colours: Iterable<string>): v
   const d = img.data;
   const memo = new Map<number, number>();
   for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] < 128) {
+    if ((d[i + 3] ?? 0) < 128) {
       d[i + 3] = 0;
       continue;
     }
-    const key = ((d[i] >> 2) << 12) | ((d[i + 1] >> 2) << 6) | (d[i + 2] >> 2);
+    const r = d[i] ?? 0;
+    const g = d[i + 1] ?? 0;
+    const b = d[i + 2] ?? 0;
+    const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
     let j = memo.get(key);
     if (j === undefined) {
       let bd = Infinity;
       j = 0;
-      for (let p = 0; p < pal.length; p++) {
-        const q = pal[p];
-        const dr = d[i] - q[0];
-        const dg = d[i + 1] - q[1];
-        const db = d[i + 2] - q[2];
-        const dd = 3 * dr * dr + 4 * dg * dg + 2 * db * db;
+      pal.forEach((q, p) => {
+        const dd = 3 * (r - q[0]) ** 2 + 4 * (g - q[1]) ** 2 + 2 * (b - q[2]) ** 2;
         if (dd < bd) {
           bd = dd;
           j = p;
         }
-      }
+      });
       memo.set(key, j);
     }
-    const q = pal[j];
+    const q = pal[j] ?? pal[0]!;
     d[i] = q[0];
     d[i + 1] = q[1];
     d[i + 2] = q[2];
