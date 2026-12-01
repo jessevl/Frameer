@@ -1,11 +1,13 @@
 /**
  * @file ClayCanvas.tsx
  * @description A canvas that holds one clay picture: it follows its box's size and the device's pixel ratio, draws in the theme of where it is (dark inside any `.dark`), repaints when the theme changes, and runs on one shared frame loop at about 30 fps, only while it is on screen and only while the picture is alive (`live`) or still settling (the draw returned true). With reduced motion it draws one still frame per change, with every movement already finished. Living pictures (D16): shadows follow the hour's sun, a picture leans toward the pointer and squashes when pressed, and a seasonal visitor falls past a large one now and then (`alive`). The picture is decoration: hidden from assistive technology.
+ * Every fill, stroke and gradient goes through a render mode (house/render.ts): `etch` by default (hairlines on every edge, hatching on shaded faces), `flat`, or `clay` as drawn.
  * Used by: the apps' picture components (Drift's desk, done pile, boat and empty states).
  */
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { hash, sunAt, type ClayPalette } from './clay';
 import { clayPalette, forgetClayPalette } from './clayPalette';
+import { CANVAS_RENDER_SCALE, DEFAULT_RENDER, RENDERS, renderContext, type CanvasRenderName } from './house/render';
 import { VISIT_EVERY_MS, VISIT_MS, drawVisitor, roomForVisitor, seasonOf } from './visitors';
 
 /** What a picture is drawn with: its size in CSS pixels, the loop's clock, the wall clock for events, and the palette. */
@@ -119,9 +121,11 @@ interface ClayCanvasProps {
   version?: unknown;
   /** Living pictures (D16): visitors fall past a large picture now and then (C), and a picture leans toward the pointer and squashes when pressed (B). Off for scenes that fill a place, like a board's dots or the Focus Cabin. */
   alive?: boolean;
+  /** How the picture is painted: `etch` (the suite's default: hairlines and hatching), `flat`, or `clay` as drawn. */
+  render?: CanvasRenderName;
 }
 
-export function ClayCanvas({ draw, live = false, className, version, alive = true }: ClayCanvasProps) {
+export function ClayCanvas({ draw, live = false, className, version, alive = true, render = DEFAULT_RENDER as CanvasRenderName }: ClayCanvasProps) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   const drawRef = useRef(draw);
   const sceneRef = useRef<Scene | null>(null);
@@ -129,7 +133,9 @@ export function ClayCanvas({ draw, live = false, className, version, alive = tru
 
   useEffect(() => {
     const el = ref.current;
-    const ctx = el?.getContext('2d') ?? null;
+    const raw = el?.getContext('2d') ?? null;
+    // every fill, stroke and gradient the picture draws goes through the render mode (house/render.ts)
+    const ctx = raw && render !== 'clay' ? renderContext(raw, RENDERS[render], CANVAS_RENDER_SCALE) : raw;
     if (!el || !ctx) return;
     let w = 0;
     let h = 0;
@@ -182,7 +188,7 @@ export function ClayCanvas({ draw, live = false, className, version, alive = tru
       scenes.delete(scene);
       sceneRef.current = null;
     };
-  }, [live, alive]);
+  }, [live, alive, render]);
 
   // New data, or a new drawing: paint now and let the loop carry any movement it started.
   useEffect(() => {

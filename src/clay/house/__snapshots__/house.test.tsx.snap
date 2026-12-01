@@ -1,5 +1,13 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`deterministic output > matches the stored fingerprints in every render mode (etch is the default) 1`] = `
+{
+  "ground in etch": "20961 calls, 119a26ff",
+  "ground in flat": "17957 calls, cc52ba25",
+  "ground in the default": "20961 calls, 119a26ff",
+}
+`;
+
 exports[`deterministic output > matches the stored fingerprints in every style 1`] = `
 {
   "car waiting": "1178 calls, 046d1665",

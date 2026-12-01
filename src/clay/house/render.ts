@@ -15,6 +15,15 @@ import type { Finish } from './styles';
 
 export type RenderName = 'clay' | 'etch' | 'flat' | 'pixel' | 'cutout';
 
+/** The suite draws its clay pictures in `etch` (owner, 2026-12-01); `clay` is the engine as it drew before. */
+export const DEFAULT_RENDER: RenderName = 'etch';
+
+/** The modes a plain picture (`ClayCanvas`, drawn straight on its canvas) can take: pixel art and cut-outs need the house engine. */
+export type CanvasRenderName = 'clay' | 'etch' | 'flat';
+
+/** The scale the line and hatch widths of a plain picture are set at (the house engine passes its own). */
+export const CANVAS_RENDER_SCALE = 56;
+
 export interface Render {
   name: RenderName;
   /** What a gradient becomes: as drawn, hard cel bands, one flat colour, or its contrast pushed by `boost`. */
@@ -267,8 +276,8 @@ export function renderContext(c: CanvasRenderingContext2D, r: Render, s: number)
 
 /** Device pixels per user unit under the current transform (rotation included). */
 const scaleOf = (t: CanvasRenderingContext2D) => {
-  const m = t.getTransform();
-  return Math.hypot(m.a, m.b) || 1;
+  const m = typeof t.getTransform === 'function' ? t.getTransform() : null;
+  return (m && Math.hypot(m.a, m.b)) || 1;
 };
 
 const normal = (t: CanvasRenderingContext2D, col: string) => {

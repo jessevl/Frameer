@@ -8,9 +8,12 @@ import { ClayCanvas, type ClayDraw } from '../ClayCanvas';
 import { drawScene, type ClayScene } from './scene';
 import type { TimeOfDay } from './stage';
 import type { StyleName } from './styles';
+import type { RenderName } from './render';
 
 export interface HousePictureProps {
   scene: ClayScene;
+  /** How the engine paints (house/render.ts); `etch` by default. */
+  render?: RenderName;
   /** The style; G (`half`) by default. */
   style?: StyleName;
   time?: TimeOfDay;
@@ -23,7 +26,7 @@ export interface HousePictureProps {
   onMarks?: (marks: Record<string, [number, number]>) => void;
 }
 
-export function HousePicture({ scene, style, time, pad, live = false, className, onMarks }: HousePictureProps) {
+export function HousePicture({ scene, render, style, time, pad, live = false, className, onMarks }: HousePictureProps) {
   const lastMarks = useRef('');
   const marksRef = useRef(onMarks);
   useEffect(() => {
@@ -32,7 +35,7 @@ export function HousePicture({ scene, style, time, pad, live = false, className,
   const draw = useCallback<ClayDraw>(
     (ctx, f) => {
       const dpr = f.w ? ctx.canvas.width / f.w : 1;
-      const pic = drawScene(scene, { style, time, pad, dark: f.pal.dark, palette: f.pal, fit: { w: f.w, h: f.h }, dpr, t: f.t });
+      const pic = drawScene(scene, { style, time, pad, dark: f.pal.dark, palette: f.pal, fit: { w: f.w, h: f.h }, dpr, t: f.t, render });
       ctx.drawImage(pic.canvas, 0, 0, f.w, f.h);
       const key = JSON.stringify(pic.marks);
       if (key !== lastMarks.current) {
@@ -41,7 +44,8 @@ export function HousePicture({ scene, style, time, pad, live = false, className,
       }
       return false;
     },
-    [scene, style, time, pad],
+    [scene, render, style, time, pad],
   );
-  return <ClayCanvas draw={draw} live={live} alive={false} className={className} version={scene} />;
+  // the engine has painted the picture in its mode already: the canvas only shows it
+  return <ClayCanvas draw={draw} live={live} alive={false} className={className} version={scene} render="clay" />;
 }

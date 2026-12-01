@@ -337,13 +337,23 @@ describe('deterministic output', () => {
   it('matches the stored fingerprints in every style', () => {
     const out: Record<string, string> = {};
     for (const [name, make] of Object.entries(fixtures)) {
-      const { rec } = draw(make(), { time: times[name], s: 30 });
+      const { rec } = draw(make(), { time: times[name], s: 30, render: 'clay' });
       out[name] = `${rec.calls.length} calls, ${fingerprint(rec.calls)}`;
     }
     for (const style of STYLE_NAMES) {
-      const { rec } = draw(fixtures['ground cooking dusk'](), { time: 'day', s: 30, style });
+      const { rec } = draw(fixtures['ground cooking dusk'](), { time: 'day', s: 30, style, render: 'clay' });
       out[`ground in ${style}`] = `${rec.calls.length} calls, ${fingerprint(rec.calls)}`;
     }
+    expect(out).toMatchSnapshot();
+  });
+
+  it('matches the stored fingerprints in every render mode (etch is the default)', () => {
+    const out: Record<string, string> = {};
+    for (const render of ['etch', 'flat', undefined] as const) {
+      const { rec } = draw(fixtures['ground cooking dusk'](), { time: 'day', s: 30, render });
+      out[`ground in ${render ?? 'the default'}`] = `${rec.calls.length} calls, ${fingerprint(rec.calls)}`;
+    }
+    expect(out['ground in the default']).toBe(out['ground in etch']);
     expect(out).toMatchSnapshot();
   });
 });

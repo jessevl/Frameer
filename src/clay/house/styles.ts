@@ -6,7 +6,7 @@
  */
 import { mix } from '../../icons/palette';
 import { lum, rgbOf, toHex, type Colors, type MaterialName } from './colors';
-import { RENDERS, type Render, type RenderName } from './render';
+import { DEFAULT_RENDER, RENDERS, type Render, type RenderName } from './render';
 
 /** The styles, by name: A `rich`, B `clay`, C `birch`, D `stone`, E `lantern`, F `blush`, G `half` (the default), H `stoneclay`, I `clayoak`. */
 export type StyleName = 'rich' | 'clay' | 'birch' | 'stone' | 'blush' | 'half' | 'stoneclay' | 'clayoak' | 'lantern';
@@ -115,7 +115,7 @@ export interface Style extends Finish {
 }
 
 /** The style `name` for the materials in use (`colors` decides which hex each kept material has). */
-export function makeStyle(name: StyleName, colors: Colors, renderName: RenderName = 'clay'): Style {
+export function makeStyle(name: StyleName, colors: Colors, renderName: RenderName = DEFAULT_RENDER): Style {
   const render = RENDERS[renderName];
   const def = STYLES[name];
   const finish: Finish = {
