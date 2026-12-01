@@ -122,4 +122,10 @@ describe('FloatingPane', () => {
     );
     expect(screen.getByTestId('compact-pane').className).toContain('left-[62px]');
   });
+  it('puts the pane heading\'s status right after the name, before the actions', () => {
+    render(<PaneHeading title="Mail" status={<i data-testid="dot" />} actions={<button type="button">Write a mail</button>} />);
+    const name = screen.getByRole('heading', { name: 'Mail' });
+    expect(name.nextElementSibling).toBe(screen.getByTestId('dot'));
+    expect(screen.getByTestId('dot').compareDocumentPosition(screen.getByRole('button')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

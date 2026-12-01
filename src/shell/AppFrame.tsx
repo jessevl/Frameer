@@ -22,15 +22,19 @@ export const FRAME_PANE_HEAD = 'flex h-[var(--bar-height)] flex-shrink-0 items-c
 export interface PaneHeadingProps {
   /** The section's name. */
   title: ReactNode;
+  /** Right after the name: the sync dot (SyncDot) while the pane docks, so it sits after the title that line shows (the breadcrumb is empty on a section's landing then). While the pane floats or is collapsed it goes in DockedBar's `status` instead. */
+  status?: ReactNode;
   /** The pane's actions after it (a coral + for Write mail, New page, Upload). */
   actions?: ReactNode;
 }
 
-/** The pane's heading: the section's name as the pane's `h2`, then its actions. Pass it as AppFrame's `paneHeading`. */
-export function PaneHeading({ title, actions }: PaneHeadingProps) {
+/** The pane's heading: the section's name as the pane's `h2`, its status, then its actions. Pass it as AppFrame's `paneHeading`. */
+export function PaneHeading({ title, status, actions }: PaneHeadingProps) {
   return (
     <>
-      <h2 className="min-w-0 flex-1 truncate text-base font-[650] tracking-[-0.01em] text-[var(--ink)]">{title}</h2>
+      <h2 className="min-w-0 truncate text-base font-[650] tracking-[-0.01em] text-[var(--ink)]">{title}</h2>
+      {status}
+      <span className="min-w-0 flex-1" />
       {actions}
     </>
   );
