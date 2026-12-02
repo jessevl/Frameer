@@ -22,6 +22,11 @@ describe('RailAccount', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('shows the initials the person chose', () => {
+    render(<RailAccount {...base} person={{ ...base.person, initials: 'S' }} />);
+    expect(screen.getByRole('button', { name: 'Account (Sanne Vos)' }).textContent).toBe('S');
+  });
+
   it('shows the tile with a person badge when given a tile', () => {
     render(<RailAccount {...base} tile={<i data-testid="tile" />} />);
     expect(screen.getByTestId('tile')).toBeTruthy();

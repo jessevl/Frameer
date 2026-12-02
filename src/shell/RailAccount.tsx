@@ -19,6 +19,8 @@ export interface RailAccountPerson {
   name: string;
   email?: string;
   hue?: HueName;
+  /** The initials the person chose (Harbour lets people pick one); the name's first letter otherwise. */
+  initials?: string;
   /** A picture of the person. */
   picture?: string;
 }
@@ -52,7 +54,7 @@ export interface RailAccountMenuProps extends Omit<RailAccountProps, 'tile' | 's
 export const RailAccountMenu: React.FC<RailAccountMenuProps> = ({ person, section, theme, onTheme, onYourAccount, onSignOut, managed, yardAccountHref, provider = 'Yard', close }) => (
   <div className="flex flex-col gap-2">
     <div className="flex items-center gap-3 px-2 pt-1.5">
-      <Avatar name={person.name} hue={person.hue} src={person.picture} size="lg" />
+      <Avatar name={person.name} initials={person.initials} hue={person.hue} src={person.picture} size="lg" />
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold text-[var(--ink)]">{person.name}</p>
         {person.email ? <p className="truncate text-[12.5px] text-[var(--ink-2)]">{person.email}</p> : null}
@@ -155,11 +157,11 @@ export const RailAccount: React.FC<RailAccountProps> = ({ sheet, tile, ...menu }
           <>
             {tile}
             <span className="absolute -right-0.5 -bottom-0.5" data-testid="account-badge">
-              <Avatar name={person.name} hue={person.hue} src={person.picture} size="sm" ringed />
+              <Avatar name={person.name} initials={person.initials} hue={person.hue} src={person.picture} size="sm" ringed />
             </span>
           </>
         ) : (
-          <Avatar name={person.name} hue={person.hue} src={person.picture} size="lg" className="h-[34px] w-[34px] text-sm" />
+          <Avatar name={person.name} initials={person.initials} hue={person.hue} src={person.picture} size="lg" className="h-[34px] w-[34px] text-sm" />
         )}
       </button>
       {open && !asSheet
