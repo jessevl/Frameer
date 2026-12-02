@@ -48,7 +48,7 @@ describe('ManagedByYard', () => {
     expect(screen.getByRole('link', { name: /Open in Yard/ }).getAttribute('href')).toBe('https://box.local/people');
   });
   it('uses "is" for a singular thing', () => {
-    render(<ManagedByYard things="Your account" href="/x" />);
+    render(<ManagedByYard things="Your account" verb="is" href="/x" />);
     expect(screen.getByText('Your account is managed in Yard.')).toBeTruthy();
   });
 });

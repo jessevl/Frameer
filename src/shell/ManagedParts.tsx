@@ -71,8 +71,10 @@ const OutLink: React.FC<{ href: string; children: React.ReactNode; className?: s
 );
 
 export interface ManagedByYardProps {
-  /** What is managed there, plural: "People". */
+  /** What is managed there: "People". */
   things?: string;
+  /** "are" for a plural thing (the default), "is" for a singular one. */
+  verb?: 'is' | 'are';
   href: string;
   provider?: string;
   /** Replaces the link's words ("Open in Yard"). */
@@ -81,14 +83,14 @@ export interface ManagedByYardProps {
 }
 
 /** A coral-soft strip: "<things> are managed in Yard." and the link there. */
-export const ManagedByYard: React.FC<ManagedByYardProps> = ({ things = 'People', href, provider = 'Yard', linkLabel, className }) => (
+export const ManagedByYard: React.FC<ManagedByYardProps> = ({ things = 'People', verb = 'are', href, provider = 'Yard', linkLabel, className }) => (
   <div
     role="note"
     data-testid="managed-strip"
     className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--radius-tree)] bg-[var(--coral-soft)] px-3.5 py-2.5 text-sm text-[var(--ink)]', className)}
   >
     <span>
-      {things} {/s$/i.test(things) ? 'are' : 'is'} managed in {provider}.
+      {things} {verb} managed in {provider}.
     </span>
     <OutLink href={href}>{linkLabel ?? `Open in ${provider}`}</OutLink>
   </div>
