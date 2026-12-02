@@ -50,7 +50,7 @@ export interface RailAccountMenuProps extends Omit<RailAccountProps, 'tile' | 's
 }
 
 export const RailAccountMenu: React.FC<RailAccountMenuProps> = ({ person, section, theme, onTheme, onYourAccount, onSignOut, managed, yardAccountHref, provider = 'Yard', close }) => (
-  <div role="dialog" aria-label="Account" className="flex flex-col gap-2">
+  <div className="flex flex-col gap-2">
     <div className="flex items-center gap-3 px-2 pt-1.5">
       <Avatar name={person.name} hue={person.hue} src={person.picture} size="lg" />
       <div className="min-w-0">
@@ -165,7 +165,7 @@ export const RailAccount: React.FC<RailAccountProps> = ({ sheet, tile, ...menu }
       {open && !asSheet
         ? createPortal(
             <Popover ref={panel} width="xl" padding="sm" style={{ position: 'fixed', left: place.left, bottom: place.bottom }} className="motion-pop shadow-[var(--shadow-float)]">
-              <div id={menuId}>
+              <div id={menuId} role="dialog" aria-label="Account">
                 <RailAccountMenu {...menu} close={closeAndFocus} />
               </div>
             </Popover>,
