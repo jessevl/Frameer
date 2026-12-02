@@ -120,11 +120,11 @@ export const RailAccount: React.FC<RailAccountProps> = ({ sheet, tile, ...menu }
       const target = event.target as Node;
       if (!button.current?.contains(target) && !panel.current?.contains(target)) setOpen(false);
     };
-    document.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
     panel.current?.querySelector<HTMLElement>('button, a')?.focus();
     return () => {
-      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onDown);
     };
   }, [open, asSheet]);
