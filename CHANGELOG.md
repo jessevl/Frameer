@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Removed
+- **`OwnerSignInLink`** (shell, `ManagedParts`; owner, 2026-12-02, D-57): under Yard nobody signs in with a password, the owner included, so the managed sign-in page shows only `ContinueWithYard`.
+
 ### Added
 - **App switcher** (shell, `AppSwitcher`, `useSuiteApps`, `parseSuiteApps`; owner, 2026-12-01): a nine-dot rail button at the top of the rail's foot opens a menu of the other installed suite apps (mark, name, address; links in this tab), this app shown first as current. It draws nothing without another app. `SuiteAppsList` is the same list for a phone's More menu or sheet. The list comes from the app's own `GET /api/suite/apps`, which serves the `<PREFIX>_SUITE_APPS` variable Yard writes and keeps current; an app installed without Yard has none unless its owner sets the variable.
 - **`SyncDot`** (shell): the suite's one sync indicator, a small dot right after the title: on a desktop after the pane's heading while the pane docks (`PaneHeading` `status`), else after the breadcrumb (`DockedBar` `status`); on a phone after the bar's title (`PhoneHeader` `status`): faint when saved, breathing while syncing, amber while changes wait, an empty ring offline, coral on a problem; the app's words are its name, tooltip and a polite announcement. A button with `onClick`, a link with `href`.

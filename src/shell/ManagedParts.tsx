@@ -1,9 +1,9 @@
 /**
  * @file ManagedParts.tsx
- * @description The parts an app shows when the suite's account manager runs its accounts (D-55): `ContinueWithYard` (the primary sign-in button and its "Signed in to Yard: one tap" hint), `OwnerSignInLink` (a quiet link that reveals the app's own e-mail and password form, for the owner), `ManagedByYard` (a coral-soft strip "People are managed in Yard." with an "Open in Yard" link) and `LockedRow` (a settings row whose value is changed elsewhere: lock icon and "Change in Yard"). All words are props with the suite's defaults; no app is named here.
+ * @description The parts an app shows when the suite's account manager runs its accounts (D-55): `ContinueWithYard` (the primary sign-in button and its "Signed in to Yard: one tap" hint), `ManagedByYard` (a coral-soft strip "People are managed in Yard." with an "Open in Yard" link) and `LockedRow` (a settings row whose value is changed elsewhere: lock icon and "Change in Yard"). All words are props with the suite's defaults; no app is named here.
  * Used by: the apps' sign-in page, Settings account and people screens.
  */
-import React, { useId, useState } from 'react';
+import React from 'react';
 import { cn } from '@frameer/lib/design-system';
 import Button from '../components/ui/Button';
 import { LineIcon } from '../icons/LineIcon';
@@ -28,36 +28,6 @@ export const ContinueWithYard: React.FC<ContinueWithYardProps> = ({ onClick, pro
     {hint === null ? null : <AuthHint small>{hint ?? `Signed in to ${provider}? One tap.`}</AuthHint>}
   </div>
 );
-
-export interface OwnerSignInLinkProps {
-  /** The app's own e-mail and password form. */
-  children: React.ReactNode;
-  label?: string;
-}
-
-/** A small link ("Owner sign-in") that opens the app's own form beneath it; a second press folds it away again. */
-export const OwnerSignInLink: React.FC<OwnerSignInLinkProps> = ({ children, label = 'Owner sign-in' }) => {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-3">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
-        className="self-center text-xs font-medium text-[var(--ink-2)] hover:text-[var(--coral-ink)] hover:underline focus-visible:ring-2 focus-visible:ring-[var(--coral-line)] focus-visible:outline-none"
-      >
-        {label}
-      </button>
-      {open ? (
-        <div id={id} data-testid="owner-sign-in">
-          {children}
-        </div>
-      ) : null}
-    </div>
-  );
-};
 
 /** The "↗ Open in Yard" style link: opens in this tab (the manager is another page of the same suite). */
 const OutLink: React.FC<{ href: string; children: React.ReactNode; className?: string }> = ({ href, children, className }) => (

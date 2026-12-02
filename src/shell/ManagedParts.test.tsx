@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { ContinueWithYard, LockedRow, ManagedByYard, OwnerSignInLink } from './ManagedParts';
+import { ContinueWithYard, LockedRow, ManagedByYard } from './ManagedParts';
 
 describe('ContinueWithYard', () => {
   it('calls back on press and shows the default hint', () => {
@@ -20,24 +20,6 @@ describe('ContinueWithYard', () => {
     rerender(<ContinueWithYard onClick={() => {}} hint={null} busy />);
     expect(screen.queryByText(/tap/i)).toBeNull();
     expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
-  });
-});
-
-describe('OwnerSignInLink', () => {
-  it('reveals and hides its children', () => {
-    render(
-      <OwnerSignInLink>
-        <form aria-label="own form" />
-      </OwnerSignInLink>,
-    );
-    expect(screen.queryByLabelText('own form')).toBeNull();
-    const link = screen.getByRole('button', { name: 'Owner sign-in' });
-    expect(link.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(link);
-    expect(screen.getByLabelText('own form')).toBeTruthy();
-    expect(link.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(link);
-    expect(screen.queryByLabelText('own form')).toBeNull();
   });
 });
 

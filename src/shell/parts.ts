@@ -31,5 +31,5 @@ export { PhoneHeader, PhoneTool, type PhoneBack, type PhoneHeaderProps, type Pho
 export { COLLAPSE_PX, collapseProgress, useLargeTitleScroll } from './largeTitle';
 export { PhoneTabBar, type PhoneTab, type PhoneTabBarProps } from './PhoneTabBar';
 export { PhoneViewSwitch } from './PhoneViewSwitch';
-export { ContinueWithYard, OwnerSignInLink, ManagedByYard, LockedRow, type ContinueWithYardProps, type OwnerSignInLinkProps, type ManagedByYardProps, type LockedRowProps } from './ManagedParts';
+export { ContinueWithYard, ManagedByYard, LockedRow, type ContinueWithYardProps, type ManagedByYardProps, type LockedRowProps } from './ManagedParts';
 export { RailAccount, RailAccountMenu, type RailAccountProps, type RailAccountMenuProps, type RailAccountPerson } from './RailAccount';
