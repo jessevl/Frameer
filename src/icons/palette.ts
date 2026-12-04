@@ -23,11 +23,23 @@ export const WHITE = '#FFFFFF';
 export const BLACK = '#000000';
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const SHORT = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i;
+
+/**
+ * `#abc` as `#AABBCC`; anything else as it is. A production CSS minifier shortens tokens such as `#FFFFFF` to `#fff`,
+ * so every colour read from a token goes through this before it is mixed or parsed as `#RRGGBB`.
+ */
+export function longHex(c: string): string {
+  const m = SHORT.exec(c);
+  return m ? `#${m[1]}${m[1]}${m[2]}${m[2]}${m[3]}${m[3]}`.toUpperCase() : c;
+}
 
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/** `a` moved toward `b` by `t` (0 to 1). Hex stays hex; anything else becomes a `color-mix()`. */
+/** `a` moved toward `b` by `t` (0 to 1). Hex stays hex (short hex too); anything else becomes a `color-mix()`. */
 export function mix(a: string, b: string, t: number): string {
+  a = longHex(a);
+  b = longHex(b);
   if (HEX.test(a) && HEX.test(b)) {
     const from = channels(a);
     const to = channels(b);

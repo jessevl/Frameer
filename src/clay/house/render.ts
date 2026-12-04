@@ -11,6 +11,7 @@
  * Used by: styles.ts (`makeStyle` attaches a mode), stage.ts (wraps its context, sets the projection, lays cut-outs),
  * closeup.ts and house.ts (`PictureOptions.render`, the pixel snap).
  */
+import { longHex } from '../../icons/palette';
 import type { Finish } from './styles';
 
 export type RenderName = 'clay' | 'etch' | 'flat' | 'pixel' | 'cutout';
@@ -67,7 +68,7 @@ type RGBA = [number, number, number, number];
 let scratch: CanvasRenderingContext2D | null = null;
 /** Any CSS colour as RGBA (0-255, alpha 0-1), through a 1 x 1 canvas so every form the code uses is understood. */
 export function rgbaOf(col: string): RGBA {
-  const m = /^#([0-9a-f]{6})$/i.exec(col);
+  const m = /^#([0-9a-f]{6})$/i.exec(longHex(col));
   if (m) {
     const n = parseInt(m[1] ?? '0', 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 1];

@@ -3,12 +3,15 @@
  * @description Reads the clay palette from the `--clay-*` tokens (tokens.css) where a picture is, so the pictures follow light and dark mode (and always-dark scenes) without a color of their own. Cached per theme; `forgetClayPalette` drops the cache when tokens change.
  * Used by: ClayCanvas.
  */
+import { longHex } from '../icons/palette';
 import type { ClayPalette, Greys } from './clay';
 
 const cached = new Map<boolean, ClayPalette>();
 
 /** The palette from computed tokens; `read` is the token lookup (the document's computed style in the app, a map in tests). */
-export function paletteFrom(read: (name: string) => string, dark: boolean): ClayPalette {
+export function paletteFrom(readToken: (name: string) => string, dark: boolean): ClayPalette {
+  // Colours in full #RRGGBB: a minified stylesheet hands `#fff` for `#FFFFFF`, which the hex-only mixing would not take.
+  const read = (name: string) => longHex(readToken(name));
   const num = (name: string, fallback: number) => {
     const v = parseFloat(read(name));
     return Number.isFinite(v) ? v : fallback;

@@ -4,7 +4,7 @@
  * Ported from hearth-concept/clay2/engine.js (COL, lt, dk, rgbOf, rgba) and lido@frontend/src/components/pictures/colors.ts (colorsFor).
  * Used by: stage.ts, styles.ts, the objects, house.ts, closeup.ts and the examples.
  */
-import { mix } from '../../icons/palette';
+import { longHex, mix } from '../../icons/palette';
 import type { ClayPalette } from '../clay';
 
 /** The named materials, light theme values; coral and its steps are replaced by the theme's (colorsFor). */
@@ -79,18 +79,18 @@ export const WARM: RGB = [255, 196, 140];
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Whether a string is a plain `#RRGGBB` hex (the only colours the style layer remaps). */
-export const isHex = (c: string): boolean => HEX.test(c);
+export const isHex = (c: string): boolean => HEX.test(longHex(c));
 
 /** The materials for a theme's palette: coral from the theme when it is a plain hex, every other material fixed. */
 export function colorsFor(pal?: Pick<ClayPalette, 'coral' | 'coralLight' | 'coralDeep'>): Colors {
   const base: Colors = { ...BASE_COLORS };
   if (!pal) return base;
-  const coral = isHex(pal.coral) ? pal.coral.toUpperCase() : base.coral;
+  const coral = isHex(pal.coral) ? longHex(pal.coral).toUpperCase() : base.coral;
   return {
     ...base,
     coral,
-    coralLight: isHex(pal.coralLight) ? pal.coralLight.toUpperCase() : mix(coral, '#FFFFFF', 0.35),
-    coralDeep: isHex(pal.coralDeep) ? pal.coralDeep.toUpperCase() : base.coralDeep,
+    coralLight: isHex(pal.coralLight) ? longHex(pal.coralLight).toUpperCase() : mix(coral, '#FFFFFF', 0.35),
+    coralDeep: isHex(pal.coralDeep) ? longHex(pal.coralDeep).toUpperCase() : base.coralDeep,
   };
 }
 
