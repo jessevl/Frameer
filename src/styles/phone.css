@@ -1,0 +1,180 @@
+/*
+ * @file phone.css
+ * @description The phone chrome: the docked bar (edge to edge under the status bar, the desktop bar's height, translucent `--bar` and its hairline; the app's mark or a back chevron, the title always shown at the left, an optional status such as the sync dot, then the tools as flat 44 px icons), the large title under it, and the floating tab bar on the same material (66 px, radius 26, inset 14 px, 22 px above the bottom edge). Tokens only, so light and dark follow. The scroll reaches the header as `--title-p` (0 to 1), written to the stage by PhoneHeader; it collapses the large title.
+ * Used by: PhoneHeader, PhoneTabBar.
+ */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------- the docked bar and the large title ---------- */
+.fr-phead {
+  position: relative;
+  z-index: 30;
+  flex-shrink: 0;
+  padding-top: var(--safe-area-top);
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+}
+.fr-phead-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--bar-height, 56px);
+  /* 12 px: the phone's one edge, shared by the mark, the large title and every app's pages. */
+  padding: 0 6px 0 12px;
+}
+.fr-phead-space {
+  flex: 1;
+  min-width: 0;
+}
+/* The back chevron: flat, its glyph lined up with the mark's edge. */
+.fr-pb {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: -12px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.fr-pb:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+.fr-phead-row > .fr-phead-lead {
+  display: flex;
+  flex: none;
+  margin-inline-end: 6px;
+}
+/* The tools: flat icon buttons, no pill. */
+.fr-ptools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.fr-pt {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+.fr-pt:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+.fr-phead-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fr-phead {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.fr-lt {
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 8px 12px 0;
+  height: calc(var(--lt-h, 46px) * (1 - var(--title-p, 0)));
+  opacity: calc(1 - var(--title-p, 0) * 1.4);
+}
+.fr-lt h1,
+.fr-lt h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.fr-lt-sub {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+button.fr-lt-sub {
+  cursor: pointer;
+}
+button.fr-lt-sub:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+  border-radius: 6px;
+}
+
+/* ---------- the tab bar ---------- */
+.fr-tabs {
+  position: fixed;
+  z-index: 40;
+  left: 14px;
+  right: 14px;
+  bottom: calc(22px + var(--safe-area-bottom));
+  height: 66px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 4px;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background: var(--bar);
+  -webkit-backdrop-filter: var(--float-blur);
+  backdrop-filter: var(--float-blur);
+  box-shadow: var(--shadow-float);
+}
+.fr-tab {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  flex: 0 1 62px;
+  min-width: 0;
+  height: 56px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  --icon-bg: transparent;
+}
+.fr-tab[data-on='true'] {
+  color: var(--coral-ink);
+  font-weight: 700;
+}
+.fr-tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .fr-tabs {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -1,0 +1,14 @@
+/*
+ * @file print.css
+ * @description Print styles: printing shows the stage on a plain page; the rail, the pane, the docked bar and the side panel are hidden. Browser print only.
+ * Used by: every app, with the shell parts that carry `nav`, `aside`, `data-docked-bar` and `data-print-hide`.
+ */
+@media print {
+  nav,
+  aside,
+  [data-testid='side-panel'],
+  [data-print-hide],
+  [data-docked-bar] {
+    display: none !important;
+  }
+}

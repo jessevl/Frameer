@@ -1,0 +1,154 @@
+{
+  "name": "@frameer/ui",
+  "version": "0.4.5",
+  "description": "Frameer - A reusable React UI framework with Tailwind CSS theming",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./components": {
+      "import": "./dist/components/index.js",
+      "types": "./dist/components/index.d.ts"
+    },
+    "./components/ui": {
+      "import": "./dist/components/ui/index.js",
+      "types": "./dist/components/ui/index.d.ts"
+    },
+    "./components/ui/date": {
+      "import": "./dist/components/ui/date/index.js",
+      "types": "./dist/components/ui/date/index.d.ts"
+    },
+    "./hooks": {
+      "import": "./dist/hooks/index.js",
+      "types": "./dist/hooks/index.d.ts"
+    },
+    "./stores": {
+      "import": "./dist/stores/index.js",
+      "types": "./dist/stores/index.d.ts"
+    },
+    "./lib": {
+      "import": "./dist/lib/index.js",
+      "types": "./dist/lib/index.d.ts"
+    },
+    "./icons": {
+      "import": "./dist/icons/index.js",
+      "types": "./dist/icons/index.d.ts"
+    },
+    "./clay": {
+      "import": "./dist/clay/index.js",
+      "types": "./dist/clay/index.d.ts"
+    },
+    "./clay/house": {
+      "import": "./dist/clay/house/index.js",
+      "types": "./dist/clay/house/index.d.ts"
+    },
+    "./sw": {
+      "import": "./dist/sw/index.js",
+      "types": "./dist/sw/index.d.ts"
+    },
+    "./build": {
+      "import": "./dist/build/index.js",
+      "types": "./dist/build/index.d.ts"
+    },
+    "./settings": {
+      "import": "./dist/settings/index.js",
+      "types": "./dist/settings/index.d.ts"
+    },
+    "./shell": {
+      "import": "./dist/shell/index.js",
+      "types": "./dist/shell/index.d.ts"
+    },
+    "./auth": {
+      "import": "./dist/auth/index.js",
+      "types": "./dist/auth/index.d.ts"
+    },
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./styles/base.css": "./src/styles/base.css",
+    "./styles/empty.css": "./src/styles/empty.css",
+    "./styles/motion.css": "./src/styles/motion.css",
+    "./styles/density.css": "./src/styles/density.css",
+    "./styles/hues.css": "./src/styles/hues.css",
+    "./styles/paper.css": "./src/styles/paper.css",
+    "./styles/grain/*": "./src/styles/grain/*",
+    "./styles/shell.css": "./src/styles/shell.css",
+    "./styles/phone.css": "./src/styles/phone.css",
+    "./styles/print.css": "./src/styles/print.css",
+    "./styles/reading.css": "./src/styles/reading.css",
+    "./styles/signin.css": "./src/styles/signin.css",
+    "./styles/parts.css": "./src/styles/parts.css",
+    "./styles/ai.css": "./src/styles/ai.css"
+  },
+  "files": [
+    "dist",
+    "src/styles"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "knip": "knip",
+    "check": "npm run typecheck && npm run lint && npm test && npm run knip && npm run check:go",
+    "check:go": "cd go && gofmt -l . | (! grep .) && go vet ./... && go test ./... && go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 -checks U1000 ./...",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "@tanstack/react-router": "^1.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "dependencies": {
+    "lucide-react": "^0.555.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@tanstack/react-router": "1.170.46",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "^24",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "axe-core": "4.14.0",
+    "eslint": "10.13.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.13.0",
+    "jsdom": "30.1.3",
+    "knip": "6.56.2",
+    "pocketbase": "0.29.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "tailwindcss": "^4.1.0",
+    "tsup": "^8.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  },
+  "keywords": [
+    "react",
+    "ui",
+    "components",
+    "tailwind",
+    "design-system",
+    "frameer"
+  ],
+  "author": "jessevl",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jessevl/frameer.git"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-router": {
+      "optional": true
+    }
+  }
+}

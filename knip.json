@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/**/*.{ts,tsx,css}",
+    "scripts/*.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,css}",
+    "scripts/*.ts"
+  ],
+  "compilers": {
+    "css": true
+  },
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "playwright"
+  ],
+  "ignoreBinaries": [
+    "go",
+    "gofmt"
+  ]
+}

@@ -1,0 +1,574 @@
+/**
+ * Drift Design Tokens
+ *
+ * The single source of truth for colors, radii and type. Components use the semantic
+ * `--color-*` names below (Tailwind utilities and `var(--color-...)`), which are aliases of the Drift tokens:
+ *
+ *   1. Drift tokens (`--canvas`, `--paper`, `--ink`, `--coral`, ...): light on `:root`, dark on `.dark`.
+ *   2. Semantic aliases (`--color-surface-*`, `--color-text-*`, ...), kept so Frameer's components keep working.
+ *   3. Raw palettes, for state colors and Tailwind's color utilities.
+ *
+ * There is one theme with a light and a dark mode; dark mode is the `dark` class on <html>. Coral marks actions, the
+ * current item and selection, and nothing else.
+ */
+
+/* =============================================================================
+   DRIFT TOKENS
+   ============================================================================= */
+
+:root {
+  /* Surfaces */
+  --canvas: #F5F4F1;        /* App background */
+  --paper: #FFFFFF;         /* Cards: sidebar, stage, side panel */
+  --paper-2: #FAF9F7;       /* Sidebar card, table headers, previews */
+  --paper-3: #F1EFEB;       /* Segmented control track */
+
+  /* Text */
+  --ink: #1C1B1A;           /* Primary text */
+  --ink-2: #6F6A64;         /* Secondary text, metadata */
+  --ink-3: #9C968E;         /* Icons and placeholders only, never body text */
+
+  /* Lines and states */
+  --line: #ECE8E2;          /* Hairlines, card borders */
+  --line-2: #E0DBD3;        /* Control borders */
+  --hover: #F6F4F0;         /* Row hover */
+  --active: #EEECE6;        /* Active tool */
+
+  /* Coral */
+  --coral: #E8705F;                      /* FAB, active icons, meters, checkboxes */
+  --coral-strong: #C24F3B;               /* Buttons with text (white text at 4.5:1) */
+  --coral-ink: #B84733;                  /* Coral text and links */
+  --coral-soft: rgba(232, 112, 95, 0.08);  /* Selection background, current nav item */
+  --coral-line: #F2B6AC;                 /* Current nav item ring, selected tile ring */
+  --focus-ring: #CF5C49;                 /* Keyboard focus rings: 3:1 or more on paper, canvas, hover and active */
+
+  /* Overlays */
+  --scrim: rgba(0, 0, 0, 0.4);
+  --glass: rgba(255, 255, 255, 0.78);
+
+  /* The floating material of every suite app: the docked bar, the phone's header and tab bar, sheet
+     footers and selection pills. 93% of the paper and a 32 px blur, saturated 1.8: at 74% and 20 px a list's text read
+     through the phone tab bar, most near its edges, where the browser mirrors the backdrop into the blur. 93% keeps a
+     bar's labels (ink-2, coral ink) at 4.5:1 even over solid ink, a blur wider than twice the text size spreads letters
+     into a tint, and the saturation keeps the colour of what passes under, so the bar still reads as glass.
+     Defined from --paper, so dark mode follows without a second value. */
+  --bar: color-mix(in srgb, var(--paper) 93%, transparent);
+  --float-blur: blur(32px) saturate(1.8);
+  --bar-height: 56px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(28, 27, 26, 0.04), 0 8px 24px -14px rgba(28, 27, 26, 0.14);    /* Sidebar, stage, side panel */
+  --shadow-pill: 0 1px 2px rgba(28, 27, 26, 0.05), 0 6px 16px -8px rgba(28, 27, 26, 0.16);     /* Pills, active rail item, active segment */
+  --shadow-float: 0 2px 4px rgba(28, 27, 26, 0.05), 0 16px 36px -14px rgba(28, 27, 26, 0.3);   /* Floating bars and menus */
+  --shadow-fab: 0 12px 28px -10px rgba(232, 112, 95, 0.8);                                      /* The coral create button */
+
+  /* Radii */
+  --radius-card: 24px;
+  --radius-list: 18px;
+  --radius-thumb: 13px;
+  --radius-glyph: 9px;
+  --radius-tree: 10px;
+  --radius-tab: 12px;       /* Tab pills, hint pills, segments */
+  --radius-track: 16px;     /* Segmented control track */
+  --radius-pill: 9999px;
+}
+
+.dark {
+  --canvas: #0F0E0E;
+  --paper: #171515;
+  --paper-2: #1D1A1A;
+  --paper-3: #252221;
+
+  --ink: #F2EEE9;
+  --ink-2: #ADA69E;
+  --ink-3: #7A746D;
+
+  --line: #272423;
+  --line-2: #34302F;
+  --hover: #1F1C1C;
+  --active: #2C2828;
+
+  --coral: #EC7663;
+  --coral-strong: #D9604C;
+  --coral-ink: #F39A8A;
+  --coral-soft: rgba(236, 118, 99, 0.13);
+  --coral-line: rgba(236, 118, 99, 0.42);
+  --focus-ring: #EC7663;
+
+  --scrim: rgba(0, 0, 0, 0.7);
+  --glass: rgba(15, 14, 14, 0.62);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px -8px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, 0.4), 0 16px 36px -14px rgba(0, 0, 0, 0.7);
+  --shadow-fab: 0 12px 28px -10px rgba(236, 118, 99, 0.55);
+}
+
+/* Clay: the material of the pictures (src/clay). Greys from the lightest (0) to the darkest (8), the pale coral of a
+   lit lamp, the color of contact shadows and of lamp light (as "r, g, b" for rgba()), and how much a top face lightens
+   and a right face darkens. */
+:root {
+  --clay-0: #FFFFFF;
+  --clay-1: #F7F5F2;
+  --clay-2: #EDEAE5;
+  --clay-3: #E0DBD3;
+  --clay-4: #CAC3B9;
+  --clay-5: #A39C92;
+  --clay-6: #77716A;
+  --clay-7: #4A4642;
+  --clay-8: #2A2725;
+  --clay-coral-light: #F4A595;
+  --clay-shade: 60, 40, 20;
+  --clay-warm: 255, 176, 128;
+  --clay-top: 0.42;
+  --clay-side: 0.1;
+}
+
+.dark {
+  --clay-0: #6A625E;
+  --clay-1: #5A5350;
+  --clay-2: #4C4644;
+  --clay-3: #403B39;
+  --clay-4: #36312F;
+  --clay-5: #2D2927;
+  --clay-6: #242120;
+  --clay-7: #1A1817;
+  --clay-8: #100F0E;
+  --clay-coral-light: #F39A8A;
+  --clay-shade: 0, 0, 0;
+  --clay-warm: 255, 160, 112;
+  --clay-top: 0.16;
+  --clay-side: 0.3;
+}
+
+/* The AI mark (styles/ai.css): a calm blue-violet for machine-written text, apart from coral (actions) and from the
+   folder hues. `--ai` is the spark and the label (4.5:1 or more on the fill and on every paper), `--ai-fill` the tint
+   the text sits on, `--ai-line` the ring of a chip and the dashed outline in e-ink. E-ink has no tint: black on white,
+   following the e-ink theme's own ink and paper. */
+:root {
+  --ai: #4E55AE;                  /* 5.6:1 on --ai-fill, 6.5:1 on --paper, 5.9:1 on --canvas */
+  --ai-fill: #EDEEF8;
+  --ai-line: #C7CAEC;
+}
+
+.dark {
+  --ai: #AAB0F0;                  /* 7.9:1 on --ai-fill, 8.8:1 on --paper */
+  --ai-fill: #1E1F31;
+  --ai-line: #3B3E68;
+}
+
+/* =============================================================================
+   RAW PALETTES AND SEMANTIC ALIASES (Tailwind @theme)
+   ============================================================================= */
+@theme {
+  /* White */
+  --color-white: #ffffff;
+  
+  /* Stone Palette - Warm neutral grays (Tailwind stone) */
+  --color-stone-50: #fafaf9;
+  --color-stone-100: #f5f5f4;
+  --color-stone-200: #e7e5e4;
+  --color-stone-300: #d6d3d1;
+  --color-stone-400: #a8a29e;
+  --color-stone-500: #78716c;
+  --color-stone-600: #57534e;
+  --color-stone-700: #44403d;
+  --color-stone-800: #292524;
+  --color-stone-900: #1c1917;
+  --color-stone-950: #0c0a09;
+  
+  /* Amber Palette - Warm golden accent */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  
+  /* Blue Palette - For info states and dark mode accent */
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+  
+  /* Green Palette - Success states */
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-200: #bbf7d0;
+  --color-green-300: #86efac;
+  --color-green-400: #4ade80;
+  --color-green-500: #22c55e;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-green-800: #166534;
+  --color-green-900: #14532d;
+  
+  /* Red Palette - Danger/error states */
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  
+  /* Orange Palette - Warning states and P2 priority */
+  --color-orange-50: #fff7ed;
+  --color-orange-100: #ffedd5;
+  --color-orange-200: #fed7aa;
+  --color-orange-300: #fdba74;
+  --color-orange-400: #fb923c;
+  --color-orange-500: #f97316;
+  --color-orange-600: #ea580c;
+  --color-orange-700: #c2410c;
+  --color-orange-800: #9a3412;
+  --color-orange-900: #7c2d12;
+
+  /* ==========================================================================
+     GITHUB DARK PALETTE
+     Used as the base for dark mode semantic tokens.
+     ========================================================================== */
+  
+  /* Canvas (backgrounds) */
+  --color-gh-canvas-default: #0d1117;
+  --color-gh-canvas-inset: #010409;
+  --color-gh-canvas-subtle: #161b22;
+  --color-gh-canvas-overlay: #21262d;
+  
+  /* Foreground (text) */
+  --color-gh-fg-default: #e6edf3;
+  --color-gh-fg-muted: #8b949e;
+  --color-gh-fg-subtle: #6e7681;
+  --color-gh-fg-disabled: #484f58;
+  
+  /* Borders */
+  --color-gh-border-default: #30363d;
+  --color-gh-border-muted: #21262d;
+  --color-gh-border-subtle: #161b22;
+  
+  /* Accent (blue) */
+  --color-gh-accent-fg: #58a6ff;
+  --color-gh-accent-emphasis: #1f6feb;
+  --color-gh-accent-muted: rgba(56, 139, 253, 0.15);
+  --color-gh-accent-subtle: rgba(56, 139, 253, 0.1);
+  
+  /* State colors */
+  --color-gh-success-fg: #3fb950;
+  --color-gh-success-muted: rgba(63, 185, 80, 0.15);
+  --color-gh-danger-fg: #f85149;
+  --color-gh-danger-muted: rgba(248, 81, 73, 0.15);
+  /* Danger text on the 15% danger tint: #f85149 is 3.9:1 over paper-3, this is 5.2:1 (and 7.2:1 on paper). */
+  --color-gh-danger-text: #ff7b72;
+  --color-gh-warning-fg: #d29922;
+  --color-gh-warning-muted: rgba(210, 153, 34, 0.15);
+
+  /* ==========================================================================
+     TYPE
+     ========================================================================== */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ==========================================================================
+     SEMANTIC TOKENS: aliases of the Drift tokens. They follow the dark class
+     because the Drift tokens do; none of them is redefined for dark mode,
+     except the state colors below.
+     ========================================================================== */
+
+  /* Surfaces */
+  --color-surface-app: var(--canvas);
+  --color-surface-primary: var(--paper);
+  --color-surface-base: var(--paper);
+  --color-surface-editor: var(--paper);
+  --color-surface-secondary: var(--paper-2);
+  --color-surface-tertiary: var(--paper-3);
+  --color-surface-sidebar: var(--paper-3);
+  --color-surface-inset: var(--paper-3);
+  --color-surface-hover: var(--hover);
+  --color-surface-active: var(--active);
+  --color-surface-inverse: var(--ink);
+  --color-surface-inverted: var(--ink);
+  --color-surface-overlay: var(--scrim);
+  --color-surface-glass: var(--glass);
+  --color-panel-gradient: none;
+
+  /* Text. ink-3 is for icons and placeholders, so tertiary text uses ink-2. */
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--ink-2);
+  --color-text-tertiary: var(--ink-2);
+  --color-text-disabled: var(--ink-3);
+  --color-text-inverse: var(--paper);
+  --color-text-link: var(--coral-ink);
+  --color-text-link-hover: var(--coral-strong);
+
+  /* Borders */
+  --color-border-default: var(--line-2);
+  --color-border-secondary: var(--line);
+  --color-border-subtle: var(--line);
+  --color-border-emphasis: var(--ink-3);
+  --color-border-focus: var(--focus-ring);
+  --color-border-accent: var(--coral-line);
+
+  /* Accent: coral */
+  --color-accent-primary: var(--coral);
+  --color-accent-hover: var(--coral-strong);
+  --color-accent-active: var(--coral-strong);
+  --color-accent-muted: var(--coral-soft);
+  --color-accent-subtle: var(--coral-soft);
+  --color-accent-fg: var(--coral-ink);
+  --color-accent-emphasis: var(--coral-line);
+  --color-accent-glow: transparent;
+
+  /* Interactive (selection, active tools) */
+  --color-interactive-bg: var(--active);
+  --color-interactive-bg-strong: var(--coral-strong);
+  --color-interactive-bg-hover: var(--hover);
+  --color-interactive-text: var(--ink-2);
+  --color-interactive-text-strong: var(--ink);
+  --color-interactive-border: var(--line-2);
+  --color-interactive-ring: var(--coral);
+  --color-interactive-shadow: color-mix(in srgb, var(--coral) 15%, transparent);
+
+  /* Accent-tinted shadows */
+  --color-shadow-accent-sm: 0 2px 8px color-mix(in srgb, var(--coral) 8%, transparent);
+  --color-shadow-accent-md: 0 4px 16px color-mix(in srgb, var(--coral) 12%, transparent);
+  --color-shadow-accent-lg: 0 8px 24px color-mix(in srgb, var(--coral) 16%, transparent);
+  --color-shadow-accent-glow: 0 0 20px color-mix(in srgb, var(--coral) 10%, transparent);
+  --color-shadow-accent-ring: 0 0 0 1px color-mix(in srgb, var(--coral) 15%, transparent);
+
+  /* Controls */
+  --color-control-checked-bg: var(--coral);
+  --color-control-checked-border: var(--coral);
+  --color-control-checked-fg: var(--color-white);
+  --color-control-unchecked-bg: var(--paper);
+  --color-control-unchecked-border: var(--ink-3);
+
+  /* Buttons */
+  --color-button-primary-bg: var(--coral-strong);
+  --color-button-primary-bg-hover: color-mix(in srgb, var(--coral-strong) 88%, black);
+  --color-button-primary-text: var(--color-white);
+  --color-button-secondary-bg: var(--paper-2);
+  --color-button-secondary-bg-hover: var(--hover);
+  --color-button-secondary-text: var(--ink);
+  --color-button-secondary-border: var(--line-2);
+  --color-button-ghost-text: var(--ink-2);
+  --color-button-ghost-text-hover: var(--ink);
+  --color-button-ghost-bg-hover: var(--hover);
+
+  /* Inputs */
+  --color-input-bg: var(--paper);
+  --color-input-border: var(--line-2);
+  --color-input-border-focus: var(--focus-ring);
+  --color-input-placeholder: var(--ink-3);
+
+  /* Navigation: the current item is coral */
+  --color-nav-item-text: var(--ink-2);
+  --color-nav-item-text-active: var(--coral-ink);
+  --color-nav-item-bg-hover: var(--hover);
+  --color-nav-item-bg-active: var(--coral-soft);
+  --color-nav-item-border-active: var(--coral-line);
+
+  /* Create button (FAB) */
+  --color-fab-bg: var(--coral);
+  --color-fab-bg-hover: var(--coral-strong);
+  --color-fab-border: var(--coral-line);
+  --color-fab-glow: color-mix(in srgb, var(--coral) 25%, transparent);
+  --color-fab-text: var(--color-white);
+
+  /* Amber hints */
+  --color-amber-hint: var(--color-amber-100);
+  --color-amber-accent: var(--color-amber-500);
+  --color-amber-border: var(--color-amber-300);
+  --color-amber-glow: rgba(245, 158, 11, 0.15);
+
+  /* State colors (light) */
+  --color-success-fg: var(--color-green-600);
+  --color-success-bg: var(--color-green-50);
+  --color-success-border: var(--color-green-200);
+  --color-success: var(--color-green-600);
+  --color-warning-fg: var(--color-amber-600);
+  --color-warning-bg: var(--color-amber-50);
+  --color-warning-border: var(--color-amber-200);
+  --color-warning: var(--color-amber-500);
+  /* red-600 on red-50 is 4.4:1; red-700 is 5.9:1 (6.5:1 on white). */
+  --color-danger-fg: var(--color-red-700);
+  --color-danger-bg: var(--color-red-50);
+  --color-danger-border: var(--color-red-200);
+  --color-danger: var(--color-red-600);
+  --color-info-fg: var(--color-blue-600);
+  --color-info-bg: var(--color-blue-50);
+  --color-info-border: var(--color-blue-200);
+  --color-info: var(--color-blue-600);
+
+  /* The names components read for text and tints of a state; one set, so a theme changes only the -fg values. */
+  --color-state-success: var(--color-success-fg);
+  --color-state-warning: var(--color-warning-fg);
+  --color-state-error: var(--color-danger-fg);
+  --color-state-info: var(--color-info-fg);
+
+  /* Task priorities */
+  --color-priority-1: var(--color-red-500);
+  --color-priority-2: var(--color-orange-500);
+  --color-priority-3: var(--color-blue-500);
+  --color-priority-4: var(--color-stone-400);
+}
+
+/* State colors in dark mode (the rest follows the Drift tokens) */
+.dark {
+  /* White on the dark-mode coral-strong is 3.7:1; the dark canvas on it is 4.8:1 (text needs 4.5:1). */
+  --color-button-primary-text: var(--paper);
+
+  --color-amber-hint: rgba(251, 191, 36, 0.1);
+  --color-amber-accent: #f59e0b;
+  --color-amber-border: rgba(251, 191, 36, 0.3);
+  --color-amber-glow: rgba(251, 191, 36, 0.2);
+
+  --color-success-fg: var(--color-gh-success-fg);
+  --color-success-bg: rgba(63, 185, 80, 0.15);
+  --color-success-border: rgba(63, 185, 80, 0.4);
+  --color-success: var(--color-gh-success-fg);
+  --color-warning-fg: var(--color-gh-warning-fg);
+  --color-warning-bg: rgba(210, 153, 34, 0.15);
+  --color-warning-border: rgba(210, 153, 34, 0.4);
+  --color-warning: var(--color-gh-warning-fg);
+  --color-danger-fg: var(--color-gh-danger-text);
+  --color-danger-bg: rgba(248, 81, 73, 0.15);
+  --color-danger-border: rgba(248, 81, 73, 0.4);
+  --color-danger: var(--color-gh-danger-fg);
+  --color-info-fg: var(--color-gh-accent-fg);
+  --color-info-bg: rgba(88, 166, 255, 0.15);
+  --color-info-border: rgba(88, 166, 255, 0.4);
+  --color-info: var(--color-gh-accent-fg);
+
+  /* The names components read for text and tints of a state; one set, so a theme changes only the -fg values. */
+  --color-state-success: var(--color-success-fg);
+  --color-state-warning: var(--color-warning-fg);
+  --color-state-error: var(--color-danger-fg);
+  --color-state-info: var(--color-info-fg);
+}
+
+/* =============================================================================
+   UTILITY CLASSES
+   Semantic utility classes built from tokens.
+   ============================================================================= */
+
+@layer utilities {
+  /* Surface backgrounds */
+  .bg-surface-app { background-color: var(--color-surface-app); }
+  .bg-surface-primary { background-color: var(--color-surface-primary); }
+  .bg-surface-secondary { background-color: var(--color-surface-secondary); }
+  .bg-surface-tertiary { background-color: var(--color-surface-tertiary); }
+  .bg-surface-sidebar { background-color: var(--color-surface-sidebar); }
+  .bg-surface-hover { background-color: var(--color-surface-hover); }
+  .bg-surface-active { background-color: var(--color-surface-active); }
+  .bg-surface-inverse { background-color: var(--color-surface-inverse); }
+  .bg-surface-overlay { background-color: var(--color-surface-overlay); }
+  
+  /* Hover surface backgrounds */
+  .hover\:bg-surface-hover:hover { background-color: var(--color-surface-hover); }
+  .hover\:bg-surface-active:hover { background-color: var(--color-surface-active); }
+  .hover\:bg-surface-secondary:hover { background-color: var(--color-surface-secondary); }
+  
+  /* Text colors */
+  .text-primary { color: var(--color-text-primary); }
+  .text-secondary { color: var(--color-text-secondary); }
+  .text-tertiary { color: var(--color-text-tertiary); }
+  .text-disabled { color: var(--color-text-disabled); }
+  .text-inverse { color: var(--color-text-inverse); }
+  .text-link { color: var(--color-text-link); }
+  
+  /* Hover text colors */
+  .hover\:text-link-hover:hover { color: var(--color-text-link-hover); }
+  .hover\:text-primary:hover { color: var(--color-text-primary); }
+  
+  /* Border colors */
+  .border-default { border-color: var(--color-border-default); }
+  .border-subtle { border-color: var(--color-border-subtle); }
+  .border-emphasis { border-color: var(--color-border-emphasis); }
+  .border-focus { border-color: var(--color-border-focus); }
+  
+  /* Accent colors */
+  .bg-accent-primary { background-color: var(--color-accent-primary); }
+  .bg-accent-muted { background-color: var(--color-accent-muted); }
+  .bg-accent-subtle { background-color: var(--color-accent-subtle); }
+  .text-accent { color: var(--color-accent-primary); }
+  .border-accent { border-color: var(--color-accent-primary); }
+  
+  /* Hover accent */
+  .hover\:bg-accent-hover:hover { background-color: var(--color-accent-hover); }
+  .hover\:text-accent-hover:hover { color: var(--color-accent-hover); }
+  
+  /* State colors - Success */
+  .text-success { color: var(--color-success-fg); }
+  .bg-success { background-color: var(--color-success-bg); }
+  .border-success { border-color: var(--color-success-border); }
+  
+  /* State colors - Warning */
+  .text-warning { color: var(--color-warning-fg); }
+  .bg-warning { background-color: var(--color-warning-bg); }
+  .border-warning { border-color: var(--color-warning-border); }
+  
+  /* State colors - Danger */
+  .text-danger { color: var(--color-danger-fg); }
+  .bg-danger { background-color: var(--color-danger-bg); }
+  .border-danger { border-color: var(--color-danger-border); }
+  
+  /* State colors - Info */
+  .text-info { color: var(--color-info-fg); }
+  .bg-info { background-color: var(--color-info-bg); }
+  .border-info { border-color: var(--color-info-border); }
+  
+  /* Priority colors */
+  .text-priority-1 { color: var(--color-priority-1); }
+  .text-priority-2 { color: var(--color-priority-2); }
+  .text-priority-3 { color: var(--color-priority-3); }
+  .text-priority-4 { color: var(--color-priority-4); }
+  .border-priority-1 { border-color: var(--color-priority-1); }
+  .border-priority-2 { border-color: var(--color-priority-2); }
+  .border-priority-3 { border-color: var(--color-priority-3); }
+  .border-priority-4 { border-color: var(--color-priority-4); }
+  
+  /* Focus ring */
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+  
+  /* Accent-tinted shadows (warm coral glow for elevated elements) */
+  .shadow-accent-sm { box-shadow: var(--color-shadow-accent-sm, 0 2px 8px rgba(0,0,0,0.04)); }
+  .shadow-accent-md { box-shadow: var(--color-shadow-accent-md, 0 4px 16px rgba(0,0,0,0.06)); }
+  .shadow-accent-lg { box-shadow: var(--color-shadow-accent-lg, 0 8px 24px rgba(0,0,0,0.08)); }
+  .shadow-accent-glow { box-shadow: var(--color-shadow-accent-glow, none); }
+  .shadow-accent-ring { box-shadow: var(--color-shadow-accent-ring, none); }
+  
+  /* Combined accent shadow + ring (stik-inspired sticky note elevation) */
+  .shadow-accent-card {
+    box-shadow:
+      var(--color-shadow-accent-ring, none),
+      var(--color-shadow-accent-sm, 0 2px 8px rgba(0,0,0,0.04));
+  }
+  .shadow-accent-card-hover {
+    box-shadow:
+      var(--color-shadow-accent-ring, none),
+      var(--color-shadow-accent-md, 0 4px 16px rgba(0,0,0,0.06)),
+      var(--color-shadow-accent-glow, none);
+  }
+  .shadow-accent-card-active {
+    box-shadow:
+      0 0 0 1px var(--color-accent-primary, rgba(232, 112, 95, 0.3)),
+      var(--color-shadow-accent-md, 0 4px 16px rgba(0,0,0,0.06)),
+      var(--color-shadow-accent-glow, none);
+  }
+}

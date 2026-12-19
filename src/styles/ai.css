@@ -1,0 +1,413 @@
+/*
+ * @file ai.css
+ * @description The AI mark: how machine-written text looks in every suite app (AiBlock, AiInline, AiChip, AiCite, AiSheet, AiStreamingText, ProvenanceLine). Always three things together: the spark, the `--ai-fill` tint as a fill (never a one-sided coloured edge) and a short label. Machine text is set in the sans, even where the author's text is in the reading serif. E-ink (`.theme-eink` on any ancestor, Lighthouse's mode) drops the tint for a dashed outline; reduced motion and e-ink drop every animation.
+ * The `--ai`, `--ai-fill` and `--ai-line` tokens are in tokens.css (light, dark and e-ink). Import this file beside tokens.css.
+ * Used by: Lighthouse (deks, story summaries, Today's "In short"), Harbour (thread gists), Drift (file "Looks like"), and every other place that shows text from Compass.
+ */
+
+/* E-ink (Lighthouse's mode) draws the mark in ink on paper: the tint becomes a dashed outline below. Kept here, not
+   in tokens.css, because the apps' token tests allow no theme variants there. */
+.theme-eink {
+  --ai: var(--ink);
+  --ai-fill: var(--paper);
+  --ai-line: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The block: a tinted card of machine text, the label row on top.
+   The border is transparent in colour so e-ink can draw it dashed without moving anything.
+   --------------------------------------------------------------------------------------------------------------- */
+.fr-ai {
+  position: relative;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--ai-fill);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-thumb, 13px);
+  padding: 10px 14px 12px;
+  animation: fr-ai-in var(--dur-gentle, 320ms) var(--ease-out, ease-out) both;
+}
+.fr-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin-bottom: 4px;
+}
+.fr-ai-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  color: var(--ink-2);
+}
+.fr-ai-body {
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: var(--font-sans);
+}
+.fr-ai-body :is(p, ul, ol) {
+  margin: 0;
+}
+.fr-ai-body :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-top: 6px;
+}
+.fr-ai-body :is(ul, ol) {
+  padding-left: 18px;
+}
+.fr-ai-body li + li {
+  margin-top: 3px;
+}
+.fr-ai-body li::marker {
+  color: var(--ai);
+}
+.fr-ai-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* The label and its spark: a button that opens the "about this text" sheet, or a plain span where the row around
+   it is already a link. */
+.fr-ai-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font: 600 12px/1.25 var(--font-sans);
+  letter-spacing: 0.01em;
+  color: var(--ai);
+  white-space: nowrap;
+}
+button.fr-ai-mark {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 4px 7px;
+  margin: -4px -7px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color var(--dur-quick, 120ms);
+}
+button.fr-ai-mark:hover {
+  background: color-mix(in srgb, var(--ai) 10%, transparent);
+}
+button.fr-ai-mark:focus-visible,
+.fr-ai-chip:focus-visible,
+.fr-ai-cite:focus-visible,
+.fr-ai-action:focus-visible,
+.fr-provenance-link:focus-visible {
+  outline: 2px solid var(--ai);
+  outline-offset: 1px;
+}
+
+/* The spark: the small star turns a little when its button is hovered or focused, a detail, not a show. */
+.fr-ai-spark {
+  flex: none;
+  display: block;
+}
+.fr-ai-spark .fr-ai-spark-tw {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur-gentle, 320ms) var(--spring, ease-out);
+}
+:is(button, a):is(:hover, :focus-visible) > .fr-ai-spark .fr-ai-spark-tw {
+  transform: rotate(45deg) scale(0.8);
+}
+
+/* On demand only: the quiet line while Compass writes what the person asked for. */
+.fr-ai-loading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.fr-ai-loading .fr-ai-spark {
+  color: var(--ai);
+  animation: fr-ai-breathe 1.6s var(--ease-in-out, ease-in-out) infinite;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The inline mark: one or two lines under a headline, the spark and label first, the text after, on the tint.
+   --------------------------------------------------------------------------------------------------------------- */
+.fr-ai-inline {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  font: 400 13px/1.45 var(--font-sans);
+  color: var(--ink-2);
+  background: var(--ai-fill);
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  padding: 2px 8px 3px;
+  animation: fr-ai-in var(--dur-gentle, 320ms) var(--ease-out, ease-out) both;
+}
+.fr-ai-inline[data-lines] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--fr-ai-lines, 1);
+  overflow: hidden;
+}
+.fr-ai-inline .fr-ai-mark {
+  display: inline-flex;
+  vertical-align: -1px;
+  margin-right: 6px;
+  font-size: 11.5px;
+}
+.fr-ai-inline button.fr-ai-mark {
+  padding: 2px 5px;
+  margin: -2px 1px -2px -5px;
+}
+
+/* A suggestion to take (rename, add to calendar): paper on the tint, the spark in front. Once taken, it is theirs. */
+.fr-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  max-width: 100%;
+  padding: 4px 11px 4px 9px;
+  font: 500 13px/1.3 var(--font-sans);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ai-line);
+  border-radius: var(--radius-pill, 9999px);
+  cursor: pointer;
+  transition: border-color var(--dur-quick, 120ms), background-color var(--dur-quick, 120ms);
+}
+.fr-ai-chip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-ai-chip .fr-ai-spark {
+  color: var(--ai);
+}
+.fr-ai-chip:hover {
+  border-color: var(--ai);
+}
+.fr-ai-chip:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* A cited source inside machine text: a small paper pill that opens the story it came from. */
+.fr-ai-cite {
+  display: inline-flex;
+  align-items: center;
+  max-width: 14em;
+  margin: 0 1px;
+  padding: 0 7px;
+  vertical-align: 1px;
+  font: 600 11px/18px var(--font-sans);
+  color: var(--ink-2);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 9999px);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.fr-ai-cite:hover {
+  color: var(--ink);
+  border-color: var(--ai-line);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The sheet: who wrote this, from what, and what the person can do (a popover on a desktop, a sheet on a phone).
+   --------------------------------------------------------------------------------------------------------------- */
+.fr-ai-sheet {
+  width: 300px;
+}
+.fr-ai-about {
+  padding: 12px 12px 8px;
+  font-family: var(--font-sans);
+}
+.fr-ai-about-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font: 600 13px/1.3 var(--font-sans);
+  color: var(--ai);
+}
+.fr-ai-about-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.fr-ai-about-note b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.fr-ai-about-actions {
+  display: flex;
+  flex-direction: column;
+  margin: 8px -6px 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.fr-ai-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 8px;
+  font: 500 13.5px/1.2 var(--font-sans);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.fr-ai-action:hover {
+  background: var(--hover);
+}
+.fr-ai-action > svg {
+  flex: none;
+  color: var(--ink-2);
+}
+@media (max-width: 767px) {
+  .fr-ai-about {
+    padding: 4px 10px 6px;
+  }
+  .fr-ai-action {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+@media (pointer: coarse) {
+  .fr-ai-chip {
+    min-height: 36px;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Streaming text: each new piece fades in; no caret, no cursor, no shimmer.
+   --------------------------------------------------------------------------------------------------------------- */
+.fr-ai-stream {
+  white-space: pre-line;
+}
+.fr-ai-fresh {
+  animation: fr-ai-fade var(--dur-gentle, 320ms) var(--ease-out, ease-out) both;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   The provenance line: a suggestion the person took is theirs. No spark, no tint: only where it came from.
+   --------------------------------------------------------------------------------------------------------------- */
+.fr-provenance {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  font: 400 12px/1.4 var(--font-sans);
+  color: var(--ink-2);
+}
+.fr-provenance > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.fr-provenance-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fr-provenance-link {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.fr-provenance-link:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* Screen-reader words ("written by AI") next to a label that does not say it. */
+.fr-ai-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes fr-ai-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fr-ai-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fr-ai-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   E-ink: no tint and no motion. The dashed outline all round, the spark and the label carry the mark in greyscale.
+   --------------------------------------------------------------------------------------------------------------- */
+.theme-eink :is(.fr-ai, .fr-ai-inline) {
+  background: var(--paper);
+  border-style: dashed;
+  border-color: var(--ai-line);
+}
+.theme-eink :is(.fr-ai-inline, .fr-ai-about-note, .fr-ai-loading) {
+  color: var(--ink);
+}
+.theme-eink .fr-ai-chip,
+.theme-eink .fr-ai-cite {
+  border-color: var(--ai-line);
+}
+.theme-eink button.fr-ai-mark:hover,
+.theme-eink .fr-ai-action:hover {
+  background: var(--hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-ai,
+  .fr-ai-inline,
+  .fr-ai-fresh,
+  .fr-ai-loading .fr-ai-spark {
+    animation: none;
+  }
+  .fr-ai-spark .fr-ai-spark-tw,
+  button.fr-ai-mark,
+  .fr-ai-chip {
+    transition: none;
+  }
+  :is(button, a):is(:hover, :focus-visible) > .fr-ai-spark .fr-ai-spark-tw {
+    transform: none;
+  }
+}
+.theme-eink :is(.fr-ai, .fr-ai-inline, .fr-ai-fresh, .fr-ai-loading .fr-ai-spark) {
+  animation: none;
+}
+.theme-eink :is(button, a) > .fr-ai-spark .fr-ai-spark-tw {
+  transition: none;
+  transform: none;
+}
+.theme-eink :is(button.fr-ai-mark, .fr-ai-chip) {
+  transition: none;
+}
